@@ -22,7 +22,7 @@ ext void SandyPain();
 ext void PokeyLanParty();
 ext void FuckTwoSix();
 ext void FixRoys();
-ext void CastleBlowers(bool); //under construction
+ext void CastleBlowers();
 
 //W3
 ext void MarioSlide();
@@ -38,5 +38,5 @@ ext void SnakeBlockFuckery();
 ext void WaterStrangeness();
 ext void BomberFish();
 ext void HuckMeSomeBalls();
-ext void ToDefineTheWordConvey();
+ext void LankyMario();
 #endif

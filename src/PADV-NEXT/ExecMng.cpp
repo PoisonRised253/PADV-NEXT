@@ -25,12 +25,12 @@ const Modifier Mods[MODS_SIZE] = {
     Modifier(1, 2, 0, POST, (void (*)(void *))NoTakeBacks, 0, (void *)NULL, false, false),
     Modifier(2, 2, 0, POST, (void (*)(void *))Inverter, 0, (void *)NULL, false, false),
     Modifier(3, 2, 0, PRE, (void (*)(void *))LiterallyBulletHell, 0, (void *)NULL, false, false),
-    Modifier(22, 2, 0, PRE, (void (*)(void *))WeGoWee, 0, (void *)NULL, false, false), 
+    Modifier(22, 2, 0, PRE, (void (*)(void *))WeGoWee, 0, (void *)NULL, false, false),
     Modifier(4, 2, 0, POST, (void (*)(void *))SandyPain, 0, (void *)NULL, false, false),
     Modifier(5, 2, 0, POST, (void (*)(void *))PokeyLanParty, 6, (void *)NULL, false, false),
     Modifier(6, 2, 0, PRE, (void (*)(void *))FuckTwoSix, 0, (void *)NULL, false, true),
     Modifier(24, 2, 0, PRE, (void (*)(void *))FixRoys, 0, (void *)NULL, false, false), //Fixes Roy's endless loop by avoiding L:24,W:2,A:0
-    Modifier(24, 2, 0, POST, (void (*)(void *))CastleBlowers, 6, (void *)(bool)dInfo_c::m_instance->m_startGameInfo.mArea, true, false), //Actual OverlayObject implementation, uses L:24 as a fake escape from Roy's A:0, also to seperate exec
+    Modifier(24, 2, 0, POST, (void (*)(void *))CastleBlowers, 6, (void*)NULL, false, false), //Actual OverlayObject implementation, uses L:24 as a fake escape from Roy's A:0, also to seperate exec
     //W3
     Modifier(1, 3, 0, PRE, (void (*)(void *))MarioSlide, 0, (void *)NULL, false, false),
     Modifier(2, 3, 0, PRE, (void (*)(void *))RealisticBullet, 0, (void *)NULL, false, true),
@@ -44,42 +44,10 @@ const Modifier Mods[MODS_SIZE] = {
     Modifier(1,4,0, PRE, (void (*)(void *))WaterStrangeness, 15, (void*)NULL, false, false),
     Modifier(2,4,0, PRE, (void (*)(void *))BomberFish, 60, (void*)NULL, false, false),
     Modifier(3,4,0, PRE, (void (*)(void *))HuckMeSomeBalls, 15, (void*)NULL, false, false),
-    Modifier(22,4,0, ALL, (void (*)(void *))ToDefineTheWordConvey, 0, (void*)NULL, false, false)
+    Modifier(22,4,0, ALL, (void (*)(void *))LankyMario, 0, (void*)NULL, false, false)
 };
 
 PhysicsOverride* PhysicsOverrides[4] = {NULL};
-
-/*const sBcPointData DefaultCollision[20] {
-    //Normal/Walk/Jump
-    CreateSensorData(0x000c8001, 0xffffb000, 0x00004000, 0x00000000), //0x0/**0
-    CreateSensorData(0x005c0001, 0xffffe000, 0x00001000, 0x00010000), //0x10
-    CreateSensorData(0x000c0001, 0x00004000, 0x0000b000, 0x00008000), //0x20
-    CreateSensorData(0x000c0001, 0x00008000, 0x00001000, 0x00002000), //0x30
-
-    //Crouch/Groundpound
-    CreateSensorData(0x000c8001, 0xffffb000, 0x00004000, 0x00000000), //0x40
-    CreateSensorData(0x005c0001, 0xffffe000, 0x00001000, 0x0000c000), //0x50
-    CreateSensorData(0x000c0001, 0x00004000, 0x00008800, 0x00008000), //0x60
-    CreateSensorData(0x000c0001, 0x00008000, 0x00001000, 0x00002000), //0x70
-
-    //Unk1
-    CreateSensorData(0x000c8001, 0xffffb000, 0x00004000, 0x00000000), //0x80
-    CreateSensorData(0x005c0001, 0xffffe000, 0x00001000, 0x00001000), //0x90
-    CreateSensorData(0x000c0001, 0xffffc000, 0xffff2000, 0x00008000), //0xA0
-    CreateSensorData(0x000c0001, 0x00008000, 0x00001000, 0x00002000), //0xB0
-
-    //Unk2
-    CreateSensorData(0x000c8001, 0xffffb000, 0x00004000, 0x00000000), //0xC0
-    CreateSensorData(0x005c0001, 0xffffe000, 0x00001000, 0x00010000), //0xD0
-    CreateSensorData(0x000c0001, 0x00004000, 0x0000a000, 0x00008000), //0xE0
-    CreateSensorData(0x000c0001, 0x00008000, 0x00001000, 0x00002000), //0xF0
-
-    //Star::Jump
-    CreateSensorData(0x000c8001, 0xffffb000, 0x00004000, 0x00000000), //0x100
-    CreateSensorData(0x005c0001, 0xffffe000, 0x00001000, 0x0000c000), //0x110
-    CreateSensorData(0x000c0001, 0x00004000, 0x0000a000, 0x00008000), //0x120
-    CreateSensorData(0x000c0001, 0x00008000, 0x00001000, 0x00002000)  //0x130
-};*/
 
 void ExecMng::Initialize() {
     Spawners::daIcicle_c::SetGlobalScale(1); //Run this to cache SMC's to avoid false base-data
@@ -91,14 +59,18 @@ void ExecMng::Initialize() {
 //False = onNextScene
 //True = onSceneCreate
 void ExecMng::Reset(bool full) {
-    //OSReport("Reset Type: %i\n", full);
+    #ifdef DEBUG_EXEC_EXTREME
+    OSReport("Reset Type: %i\n", full);
+    #endif
     dSys_c::setFrameRate(1);
     ModifyMovement(0);
     
+    #ifdef DEBUG_BROKENSWITCH
     if(!full) {
         dBaseActor_c* wmSwitchBroken = GetNextOfType(WM_SWITCH, NULL);
         if(wmSwitchBroken) {wmSwitchBroken->deleteRequest(); OSReport("Killed the Switch, hehe Killswitch\n");}
     }
+    #endif
 
     for(int i = 0; i < MAX_OVERLAYOBJECTS; i++)
             { if(OverlayObjects[i]) OverlayObjects[i]->mDelayedDelete = true; }
@@ -132,7 +104,7 @@ void ExecMng::Reset(bool full) {
     }
     #endif
 
-    #ifdef PADV_DEBUG_EXEC
+    #ifdef DEBUG_EXEC_EXTREME
     OSReport("Passed on phase %i\n", full);
     #endif
     return;

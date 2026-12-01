@@ -24,6 +24,7 @@
 #ifdef DEBUG_PADV_ALL
 #define DEBUG_EXEC
 #endif
+#define DEBUG_BROKENSWITCH
 
 #include "kamek.h"
 #include "types_nw4r.h"

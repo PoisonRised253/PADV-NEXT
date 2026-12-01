@@ -5,6 +5,7 @@ extern void* DAT_GIRDERDOWNSPEED;
 extern void* DAT_FALLPLATFORMSPEEDA;
 extern void* DAT_FALLPLATFORMSPEEDB;
 
+#ifdef OLD_FPP
 ext volatile void FallPlatformPatch()
 {
     asm("rlwinm r0, r0, 12, 0, 3");
@@ -20,8 +21,8 @@ ext volatile void FallPlatformPatch()
     asm("two:\n lfs f1, 0x0028(r4)\n fneg f1, f1\nlfs f0, 0x002C(r4)\n stfs f2, 0xF4(r3)\n stfs f1, 0xF8(r3)\n stfs f2, 0xFC(r3)\nstfs f0, 0x114(r3)\n blr");
     asm("three:\n lis r4, 0x8096\naddi r4, r4, 28668\nlfs f0, 0x0010(r4)\nfneg f0, f0\nstfs f0, 0x00F8(r3)\nstfs f2, 0x00F4(r3)\nstfs f2, 0x00FC(r3)\nlfs f0, 0x000C(r4)\nstfs f0, 0x0114(r3)\n blr");
 }
-
-ext volatile void FallPlatformPatch_new() {
+#else
+ext volatile void FallPlatformPatch() {
     register void* base = &DAT_FALLPLATFORMSPEEDA;
     register float clipBugFixQuestionmark = 2.f;
     asm("rlwinm r0, r0, 12, 0, 3");
@@ -45,6 +46,7 @@ ext volatile void FallPlatformPatch_new() {
     base = &DAT_FALLPLATFORMSPEEDB;
     asm("lfs f0, 0x0010(base)\n fneg f0, f0\n stfs f0, 0x00F8(r3)\nstfs f2, 0x00F4(r3)\nstfs f2, 0x00FC(r3)\nlfs f0, 0x000C(base)\nstfs f0, 0x0114(r3)\n blr");
 }
+#endif
 
 ext void DeathMushHandler(dAcPy_c *toucher)
 {
@@ -73,14 +75,14 @@ ext u32 GirderPatch(u32 buff, dActor_c* ac) {
     //The lines below are a Kamek2 specific fix that is required for unknown reasons.
     #ifdef PADV
     asm("mflr r3");
-    asm("addi r3, r3, 4");
+    asm("addi r3, r3, 0x4");
     asm("mtlr r3");
     #endif
     return 1;
 }
 
 
-kmBranchDefCpp(0x80837a80, NULL, void, void) { FallPlatformPatch_new(); }
+kmBranchDefCpp(0x80837a80, NULL, void, void) { FallPlatformPatch(); }
 
 kmBranchDefCpp(0x80147600, NULL, void, dAcPy_c *player) { DeathMushHandler(player); }
 

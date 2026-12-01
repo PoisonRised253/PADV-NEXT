@@ -36,11 +36,14 @@ T Absnt(T value)
 }
 
 //floatUtils.s
-inline float fres(float& value);
-inline float fabs(float& value);
-inline float fnabs(float& value);
-inline void* getLR();
+inline float fres(float value);
+inline float fabs(float value);
+inline float fnabs(float value);
+inline void* FindMe();
 inline u64 getTB();
+
+inline mVec2_c MakeUniformVec2(float value) { return mVec2_c(value, value); }
+inline mVec3_c MakeUniformVec(float value) { return mVec3_c(value, value, value); }
 
 inline mVec2_c MakeVec2(float x, float y) { return mVec2_c(x, y); }
 inline mVec3_c MakeVec(float x, float y, float z) { return mVec3_c(x, y, z); }
@@ -70,5 +73,7 @@ inline mVec2_c RoundToNearestTile(mVec3_c pos) {
 }
 
 inline bool IsNaN(float value) { return value != value; }
+inline bool IsVec2ContainNaN(mVec2_c vec) { return (vec.x != vec.x || vec.y != vec.y); }
+inline bool IsVecContainNaN(mVec3_c vec) { return (vec.x != vec.x || vec.y != vec.y || vec.z != vec.z); }
 
 #endif

@@ -314,7 +314,7 @@ ext void FixRoys()
 // TODO: PLEASE FIX HomeMenu pause exploit. | DONE
 // TODO: Fix MP failure to die, when floating infinitely. | Untested
 // TODO: Add Stuckfix (fall upwards patch)
-ext void CastleBlowers(bool isReady) {
+ext void CastleBlowers() {
     static bool JustSpawned = false;
     dActor_c *n = GetNextOfType(OBJ_ROY, NULL);
     for (int i = 0; i < 6; i++)
@@ -634,13 +634,13 @@ ext void HuckMeSomeBalls() {
     return;
 }
 
-ext void ToDefineTheWordConvey() {
-    static const mVec3_c Two = mVec3_c(0.125f,0.125f,0.125f);
+ext void LankyMario() {
+    static const mVec3_c Two = mVec3_c(0.25f,2.f,0.25f);
     for(int i = 0; i < 4; i++) {
         if(!Players[i]) continue;
 
         if(!PhysicsOverrides[i])
-            new PhysicsOverride(Players[i], mVec2_c(0.125f,0.125f), mVec2_c(0.125f,0.125f), mVec2_c(0.125f,0.125f), 0, true, PhysicsOverride::MULTIPLY, (void**)PhysicsOverrides);
+            new PhysicsOverride(Players[i], DemoteVec(Two), DemoteVec(Two), DemoteVec(Two), 0, true, PhysicsOverride::MULTIPLY, (void**)PhysicsOverrides);
         
         Players[i]->mScale = Two;
     }

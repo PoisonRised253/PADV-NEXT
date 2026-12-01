@@ -1,24 +1,21 @@
 .text
-.global fres__FRf
-fres__FRf:
-    lfs f1, 0(r3)
+.global fres__Ff
+fres__Ff:
     fres f1, f1
     blr
 
-.global fabs__FRf
-fabs__FRf:
-    lfs f1, 0(r3)
+.global fabs__Ff
+fabs__Ff:
     fabs f1, f1
     blr
 
-.global fnabs__FRf
-fnabs__FRf:
-    lfs f1, 0(r3)
+.global fnabs__Ff
+fnabs__Ff:
     fnabs f1, f1
     blr
 
-.global getLR__Fv
-getLR__Fv:
+.global FindMe__Fv
+FindMe__Fv:
     mflr r3
     blr
 
