@@ -3,7 +3,7 @@ This is a New Super Mario Bros. Wii Mod, which aims to bring new life to the gam
 
 The Idea came to me when playing NewerSMBW and going "I bet i could do a lot of fun things with Custom Code in NSMBW". <br>
 Before you play this, or inspect the code, i would like to remind you that this is not made by a professional. <br>
-I started learning about PPC, C++03 and reverse engineering specifically for this project, meaning this codebase is likely filled with a ton of Digital Sins. This Project is based off of PropelParts (Link in Credits Section), and therefore contains a lot of headers, fixes, and whatever else there is. All my code is stored within the /*/PADV-NEXT subfolders. <br>
+I started learning about PPC, C++03 and reverse engineering specifically for this project, meaning this codebase is likely filled with a ton of Digital Sins. This Project is based off of [PropelParts](https://github.com/PropelParts-org/PropelParts), and therefore contains a lot of headers, fixes, and whatever else there is. All my code is stored within the /*/PADV-NEXT subfolders. <br>
 
 This Project uses very little AI. (I use AI to learn, and for small functions when im out of time, AI use is stated in comments around the given function) <br>
 
