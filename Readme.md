@@ -1,9 +1,9 @@
 # Project Info:
-This is a New Super Mario Bros Wii. Mod, which aims to bring new life to the game, by adding various so called "Modifiers" to each Level.<br>
+This is a New Super Mario Bros. Wii Mod, which aims to bring new life to the game, by adding various so called "Modifiers" to each Level.<br>
 
 The Idea came to me when playing NewerSMBW and going "I bet i could do a lot of fun things with Custom Code in NSMBW". <br>
-Before you play this, or inspect the code, i would like to remind you that this is not made by a professional.\
-I started learning about PPC, C++03 and Reverse-Engineering specifically for this project, meaning this codebase is likely filled with a ton of Digital Sins. This Project is based off of PropelParts (Link in Credits Section), and therefore contains a lot of headers, fixes, and whatever else there is. All my code is stored within the /*/PADV-NEXT subfolders. <br>
+Before you play this, or inspect the code, i would like to remind you that this is not made by a professional. <br>
+I started learning about PPC, C++03 and reverse engineering specifically for this project, meaning this codebase is likely filled with a ton of Digital Sins. This Project is based off of PropelParts (Link in Credits Section), and therefore contains a lot of headers, fixes, and whatever else there is. All my code is stored within the /*/PADV-NEXT subfolders. <br>
 
 This Project uses very little AI. (I use AI to learn, and for small functions when im out of time, AI use is stated in comments around the given function) <br>
 
@@ -18,6 +18,6 @@ lemurboy12 & Saiveeon: Making the [Model replacement for Mario -> Quagsire](http
 mkwcat: Another huge inspiration, and for releasing [various gecko codes](https://github.com/mkwcat/gecko-codes) packed into this mod.
 
 # Special Thanks:
-Monster Energy Drink: For Keeping the Singular Dev operational **FOREVER**. <br>
-Rukkus, Grim Salvo: For providing the Songs that made this Project take off. (ill Sharp Minor, Classical VIP, Nine Circles | 1-300-Liquidate, Contact your local Liquidator) <br>
+Monster Energy Drink: For keeping the Singular Dev operational **FOREVER**. (#NotSponsored) <br>
+Rukkus, Grim Salvo: For providing the songs that made this Project take off. (ill Sharp Minor, Classical VIP, Nine Circles | 1-300-Liquidate, Contact your local Liquidator) <br>
 My Friends for being Willing to participate in QA/Testing. <br>
