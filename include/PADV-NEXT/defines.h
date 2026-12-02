@@ -5,7 +5,7 @@
 #endif
 
 #define ext extern "C"
-#define MODS_SIZE 30 //Mods Array Size
+#define MODS_SIZE 31 //Mods Array Size
 
 #define INSTR_BLR 0x4e800020
 #define INSTR_NOP 0x60000000
@@ -17,7 +17,7 @@
 #define STATEID_BALLOON     0x80376870
 
 #define DEBUG_PADV
-#define PADV_EASYMODE
+#define PADV_EASYMODE //Gives you infinite lives and items in WM, this was intended for Debug but honestly allows me to do a lot of things differently.
 #define DEBUG_PADV_ALL
 #define PADV_USE_MKWCAT_PATCHES
 
@@ -25,6 +25,7 @@
 #define DEBUG_EXEC
 #endif
 #define DEBUG_BROKENSWITCH
+#define PADV_KM2
 
 #include "kamek.h"
 #include "types_nw4r.h"
@@ -138,33 +139,6 @@ extern PhysicsOverride* PhysicsOverrides[4];
 #define STATEID_BALLOON 0x80376870
 
 extern "C" dAcPy_c *GetSpecificPlayerActor(int number);
-extern void *LP_ONEUPEFFECT; //==
-extern void *LP_BRICKTIMER; //==
-extern void *LP_NODEATHPAUSE; //==
-extern void *LP_ALLOWDEBUG; //==
-extern void *LP_NEXTCANNON; //==
-extern void *LP_NOSCORE;    //==
-extern void *LP_RIGHTSPEED; //==
-extern void *LP_LEFTSPEED;  //==
-extern void *LP_INITIALJUMPSPEED; //==
-extern void *LP_ALLOWPRESSTWO; //==
-extern void *LP_ALLOWHOLDTWO; //==
-extern void *LP_AUTOICE; //!=
-extern void *LP_GROWICE; //!=, PAL1=80ad0f24
-extern void *LP_AUTOHOLDDOWN; //==
-extern void *LP_FUKIDELETER; //==
-extern void *LP_EXITUNCLEARED_1; //==
-extern void *LP_EXITUNCLEARED_2; //==
-extern void *LP_PSSLOTLIMIT_1; //!=, PAL1=80abb680, Default: cmpwi rX, 8
-extern void *LP_PSSLOTLIMIT_2; //!=, PAL1=80abb720, Default: cmpwi rX, 8
-extern void *LP_PIPESPAWNID_1; //!=, PAL1=80abb6cc, Default: li r3, 51
-extern void *LP_PIPESPAWNID_2; //!=, PAL1=80abb76c, Default: li r3, 133
-extern void *LP_DEATHMUSHSETUP_1; //==, mtlr r29
-extern void *LP_DEATHMUSHSETUP_2; //==, mtlr r29
-extern void *LP_FALLPLATPATCH; //!=, PAL1=80837a70
-extern void *LP_PARABOMBSPAWNID; //Default: li r3, 134
-extern void *LP_CHEEPSPAWNID; //li r3, 389
-extern void *DAT_WATERLAYERZERO;
 
 //Data segment, for absolute SMCs
 #endif

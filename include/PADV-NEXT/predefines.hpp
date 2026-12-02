@@ -3,6 +3,49 @@
 #include "types_nw4r.h"
 extern int FrameTimer;
 
+extern void* LP_ONEUPEFFECT; //=0x801591F0
+extern void* LP_BRICKTIMER; //=0x800E3AB8
+extern void* LP_NODEATHPAUSE; //=0x8004E050
+extern void* LP_ALLOWDEBUG; //=0x800F1960
+extern void* LP_NEXTCANNON; //=0x802F4CF0
+extern void* LP_NOSCORE; //=0x8010CDE0
+extern void* LP_FREEROY; //=0x8042DE28
+extern void* LP_ALLOWPRESSTWO; //=0x8005e574
+extern void* LP_ALLOWHOLDTWO; //=0x8005e584
+extern void* LP_AUTOICE; //=0x80a215dc
+extern void* LP_AUTOHOLDDOWN; //=0x8005e500
+extern void* LP_FUKIDELETER; //=0x800b1910
+extern void* LP_EXITUNCLEARED_1; //=0x800d0d40
+extern void* LP_EXITUNCLEARED_2; //=0x800d0e88
+extern void* LP_DEATHMUSHSETUP_1; //=0x80145c04 
+extern void* LP_DEATHMUSHSETUP_2; //=0x80145c80 
+extern void* LP_FALLPLATPATCH; //=0x80837a70
+
+extern void* LP_PARABOMBSPAWNID; //=0x808b8f0c
+extern void* LP_CHEEPSPAWNID; //=0x808bb354
+extern void* LP_BLOOPERNANNYSPAWNID; //=0x809a8f48
+extern void* LP_HUCKITSPAWNID; //=0x80a3f194
+extern void* LP_PSSLOTLIMIT_1; //=0x80abb680
+extern void* LP_PSSLOTLIMIT_2; //=0x80abb720
+extern void* LP_PIPESPAWNID_1; //=0x80abb6cc
+extern void* LP_PIPESPAWNID_2; //=0x80abb76c
+
+extern void* DAT_BOOSCALER; //=0x80ad4a74
+extern void* DAT_ICICLESIZE; //=0x80AD0EE8
+extern void* DAT_ICICLEGROW; //=0x80AD0F24
+extern void* DAT_ICICLEFOOTLENGTH; //=0x80ad0e9c
+extern void* DAT_WATERLAYERZERO; //=0x815E4B35
+extern void* DAT_GIRDERUPSPEED; //=0x80938B10
+extern void* DAT_GIRDERDOWNSPEED; //=0x80938B34
+extern void* DAT_FALLPLATFORMSPEEDA; //=0x80938880
+extern void* DAT_FALLPLATFORMSPEEDB; //=0x80966fec
+extern void* DAT_RIGHTSPEED; //=0x8042BB20
+extern void* DAT_LEFTSPEED; //=0x8042BB24
+extern void* DAT_INITIALJUMPSPEED; //=0x8042BB28
+extern void* DAT_SMALLCOLLISION; //=0x802f5440
+extern void* DAT_NORMALCOLLISION; //=0x802f5580
+extern void* DAT_SUPERCOLLISION; //=0x802f56c0
+
 // More CallsPerSecond = Less Calls. Basically inverted... Think 30 = 2 Calls/s
 extern "C" bool CallSpacer(int callsPerSecond);
 

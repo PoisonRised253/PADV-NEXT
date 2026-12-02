@@ -44,7 +44,8 @@ const Modifier Mods[MODS_SIZE] = {
     Modifier(1,4,0, PRE, (void (*)(void *))WaterStrangeness, 15, (void*)NULL, false, false),
     Modifier(2,4,0, PRE, (void (*)(void *))BomberFish, 60, (void*)NULL, false, false),
     Modifier(3,4,0, PRE, (void (*)(void *))HuckMeSomeBalls, 15, (void*)NULL, false, false),
-    Modifier(22,4,0, ALL, (void (*)(void *))LankyMario, 0, (void*)NULL, false, false)
+    Modifier(22,4,0, ALL, (void (*)(void *))LankyMario, 0, (void*)NULL, false, false),
+    Modifier(4,4,0, PRE, (void (*)(void *))FishyBusiness, 0, (void*)NULL, false, false)
 };
 
 PhysicsOverride* PhysicsOverrides[4] = {NULL};

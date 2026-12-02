@@ -3,10 +3,6 @@
 #include "PADV-NEXT/defines.h"
 #include "PADV-NEXT/Utils.h"
 
-extern void* DAT_SMALLCOLLISION;
-extern void* DAT_NORMALCOLLISION;
-extern void* DAT_SUPERCOLLISION;
-
 extern "C" bool isPause();
 extern dAcPy_c* Players[4];
 extern int FindPointerInArray(void *arr[], int size, void *ptr);
@@ -610,7 +606,7 @@ struct PhysicsOverride {
         Type = SetType;
         
         int id = FindPointerInArray((void**)Players, 4, owner);
-        if(id == 0xFFFF) OSReport("Owner not found, memory leak achieved\n");
+        if(id == 0xFFFF) OSReport("Owner not found, memory leak achieved\n"); //Idk if i can deconstruct here, and it never gets into any registered position if there is no owner, so i cant execute the object after.
         else {
             array[id] = this;
         }

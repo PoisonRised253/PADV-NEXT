@@ -39,4 +39,5 @@ ext void WaterStrangeness();
 ext void BomberFish();
 ext void HuckMeSomeBalls();
 ext void LankyMario();
+ext void FishyBusiness();
 #endif

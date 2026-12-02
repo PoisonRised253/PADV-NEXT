@@ -2,12 +2,6 @@
 #define __H_ENEMIES
 #include "PADV-NEXT/defines.h"
 #define UnChar unsigned char
-extern void *DAT_BOOSCALER;
-extern void *DAT_ICICLESIZE;
-extern void *DAT_ICICLEGROW; 
-extern void *DAT_FOOTLENGTH;
-extern void *LP_CHEEPSPAWNID;
-extern void *DAT_HUCKITSPAWNID;
 
 extern volatile void LivePatch(u32 newInstr, void* ptr);
 
@@ -593,8 +587,8 @@ class daHuckit_c : public dActor_c {
     public:
     static const Actors actorID = EN_KANIBO;
 
-    static void SetSpawnID(u16 newID) {
-        LivePatch(CreateLoadImmediate(3, newID), &DAT_HUCKITSPAWNID);
+    static inline void SetSpawnID(u16 newID) {
+        LivePatch(CreateLoadImmediate(3, newID), &LP_HUCKITSPAWNID);
     }
 };
 
@@ -630,6 +624,17 @@ class dPorcuPuffer_c : public dEn_c {
     inline u16* getWaterSlideHandle()      const {return (u16*)GetMemberFromOffset((void*)this, 0x666); } //The Devil, dun dun duuuhhhhhhhhhhhhhh + ^^^^^^ applies.
     inline u16* getWaterSplashEffLink()    const {return (u16*)GetMemberFromOffset((void*)this, 0x78C); } //May be effectID, not sure yet.
     inline u16* getWaterSplashHandle()     const {return (u16*)GetMemberFromOffset((void*)this, 0x78E); } //^^^^^^ applies.
+};
+
+class daBlooperNanny_c : public dEn_c {
+    public:
+    static const Actors actorID = EN_BARAMAKI_GESSO;
+
+    static inline void SetSpawnID(u16 newID) {
+        LivePatch(CreateLoadImmediate(3, newID), &LP_BLOOPERNANNYSPAWNID);
+    }
+
+    inline u32* getChildHandle(int idx) const {return (u32*)GetMemberFromOffset((void*)this, 0x730 + (idx*4)); } //Returns ChildHandles[idx]
 };
 
 enum FluidType {

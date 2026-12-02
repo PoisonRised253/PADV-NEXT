@@ -117,42 +117,42 @@ ext void ModifyMovement(int mode)
     if (mode == 0)
     {
         LivePatch(0xa0030004, &LP_AUTOHOLDDOWN);
-        LivePatch(DEFAULT_SPEED_LEFT, &LP_LEFTSPEED);
-        LivePatch(DEFAULT_SPEED_RIGHT, &LP_RIGHTSPEED);
-        LivePatch(DEFAULT_SPEED_JUMP, &LP_INITIALJUMPSPEED);
+        LivePatch(DEFAULT_SPEED_LEFT, &DAT_LEFTSPEED);
+        LivePatch(DEFAULT_SPEED_RIGHT, &DAT_RIGHTSPEED);
+        LivePatch(DEFAULT_SPEED_JUMP, &DAT_INITIALJUMPSPEED);
         return;
     }
 
-    if (mode == 1 && *(u32 *)&LP_LEFTSPEED != 0)
+    if (mode == 1 && *(u32 *)&DAT_LEFTSPEED != 0)
     {
-        LivePatch(0, &LP_LEFTSPEED);
+        LivePatch(0, &DAT_LEFTSPEED);
         return;
     }
 
-    if (mode == 2 && *(u32 *)&LP_RIGHTSPEED != 0)
+    if (mode == 2 && *(u32 *)&DAT_RIGHTSPEED != 0)
     {
-        LivePatch(0, &LP_RIGHTSPEED);
+        LivePatch(0, &DAT_RIGHTSPEED);
         return;
     }
 
-    if (mode == 3 && *(u32 *)&LP_INITIALJUMPSPEED)
+    if (mode == 3 && *(u32 *)&DAT_INITIALJUMPSPEED)
     {
-        LivePatch(0, &LP_INITIALJUMPSPEED);
+        LivePatch(0, &DAT_INITIALJUMPSPEED);
         return;
     }
 
     if (mode == 4)
     {
-        LivePatch(DEFAULT_SPEED_LEFT, &LP_RIGHTSPEED);
-        LivePatch(DEFAULT_SPEED_RIGHT, &LP_LEFTSPEED);
+        LivePatch(DEFAULT_SPEED_LEFT, &DAT_RIGHTSPEED);
+        LivePatch(DEFAULT_SPEED_RIGHT, &DAT_LEFTSPEED);
 
         return;
     }
 
     if (mode == 5)
     {
-        LivePatch(0xbfffffff, &LP_LEFTSPEED);
-        LivePatch(0x3fffffff, &LP_RIGHTSPEED);
+        LivePatch(0xbfffffff, &DAT_LEFTSPEED);
+        LivePatch(0x3fffffff, &DAT_RIGHTSPEED);
 
         return;
     }

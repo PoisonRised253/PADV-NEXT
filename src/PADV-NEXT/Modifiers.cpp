@@ -646,6 +646,10 @@ ext void LankyMario() {
     }
 }
 
+ext void FishyBusiness() {
+    daBlooperNanny_c::SetSpawnID(0xA0);
+}
+
 
 // Unused stuff:
 #ifdef PADV_UNUSED

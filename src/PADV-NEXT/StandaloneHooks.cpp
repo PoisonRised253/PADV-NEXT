@@ -1,10 +1,5 @@
 #include "PADV-NEXT/defines.h"
 
-extern void* DAT_GIRDERUPSPEED;
-extern void* DAT_GIRDERDOWNSPEED;
-extern void* DAT_FALLPLATFORMSPEEDA;
-extern void* DAT_FALLPLATFORMSPEEDB;
-
 #ifdef OLD_FPP
 ext volatile void FallPlatformPatch()
 {
@@ -73,7 +68,9 @@ ext u32 GirderPatch(u32 buff, dActor_c* ac) {
     *up = finalX + (finalXC / 10.f);
     *down = finalY + (finalYC / 10.f);
     //The lines below are a Kamek2 specific fix that is required for unknown reasons.
-    #ifdef PADV
+    //In Short, the compiler would create a function which would loop forever, specifically in KM2,
+    //because LR would for unknown reasons become 'actualLR - 0x4', which is what we in the business call "bad"
+    #ifdef PADV_KM2
     asm("mflr r3");
     asm("addi r3, r3, 0x4");
     asm("mtlr r3");
