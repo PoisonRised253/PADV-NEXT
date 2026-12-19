@@ -634,7 +634,7 @@ class daBlooperNanny_c : public dEn_c {
         LivePatch(CreateLoadImmediate(3, newID), &LP_BLOOPERNANNYSPAWNID);
     }
 
-    inline u32* getChildHandle(int idx) const {return (u32*)GetMemberFromOffset((void*)this, 0x730 + (idx*4)); } //Returns ChildHandles[idx]
+    inline u32* getChildHandle(int idx) const {return (u32*)GetMemberFromOffset((void*)this, 0x738 + (idx*4)); } //Returns ChildHandles[idx]
 };
 
 enum FluidType {

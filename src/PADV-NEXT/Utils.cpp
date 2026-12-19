@@ -45,40 +45,32 @@ ext dEn_c *GetNextOfType(Actors actorID, void* start)
     return (dEn_c *)fManager_c::searchBaseByProfName(actorID, (fBase_c*)start);
 }
 
-// 0 = Mushroom | 0x00
-// 1 = FireFlower | 0x09
-// 2 = IceFlower | 0x0E
-// 3 = Penguin | 0x11
-// 4 = Propeller | 0x15
-// 5 = Mini | 0x19
-// 6 = Star | 0x01
-// 7 = 1-Up | 0x07
-// 8 = Normal-Sized Mini | 0x79
+//Function converts Item-Setting into Powerup.
 ext int GetPowerupType(u32 settings)
 {
     u32 b = settings & 0xFF; // last two bits only
     switch (b)
     {
-    case 0x00:
-        return 0;
-    case 0x09:
-        return 1;
-    case 0x0E:
-        return 2;
-    case 0x11:
-        return 3;
-    case 0x15:
-        return 4;
-    case 0x19:
-        return 5;
-    case 0x01:
-        return 6;
-    case 0x07:
-        return 7;
-    case 0x79:
-        return 8;
+    case ITEM_MUSHROOM:
+        return POWER_BIG;
+    case ITEM_FIRE:
+        return POWER_FIRE;
+    case ITEM_ICE:
+        return POWER_ICE;
+    case ITEM_PENGUIN:
+        return POWER_PENGUIN;
+    case ITEM_PROPELLER:
+        return POWER_PROPELLER;
+    case ITEM_MINI:
+        return POWER_MINI;
+    case ITEM_STAR:
+        return 0xFFFF; //I dont even have this one in the enum
+    case ITEM_ONEUP:
+        return 0xFFFF; //Actually i dont have this one either :sob:
+    case ITEM_DEATHMUSH:
+        return 0xFFFF; //this one just doesnt have an id outright as its my own
     default:
-        return 0;
+        return 0xFFFF;
     }
 }
 
@@ -114,54 +106,43 @@ ext void ModifyMovement(int mode)
         return;
 
     currentMoveMod = mode;
-    if (mode == 0)
-    {
-        LivePatch(0xa0030004, &LP_AUTOHOLDDOWN);
-        LivePatch(DEFAULT_SPEED_LEFT, &DAT_LEFTSPEED);
-        LivePatch(DEFAULT_SPEED_RIGHT, &DAT_RIGHTSPEED);
-        LivePatch(DEFAULT_SPEED_JUMP, &DAT_INITIALJUMPSPEED);
-        return;
-    }
-
-    if (mode == 1 && *(u32 *)&DAT_LEFTSPEED != 0)
-    {
-        LivePatch(0, &DAT_LEFTSPEED);
-        return;
-    }
-
-    if (mode == 2 && *(u32 *)&DAT_RIGHTSPEED != 0)
-    {
-        LivePatch(0, &DAT_RIGHTSPEED);
-        return;
-    }
-
-    if (mode == 3 && *(u32 *)&DAT_INITIALJUMPSPEED)
-    {
-        LivePatch(0, &DAT_INITIALJUMPSPEED);
-        return;
-    }
-
-    if (mode == 4)
-    {
-        LivePatch(DEFAULT_SPEED_LEFT, &DAT_RIGHTSPEED);
-        LivePatch(DEFAULT_SPEED_RIGHT, &DAT_LEFTSPEED);
-
-        return;
-    }
-
-    if (mode == 5)
-    {
-        LivePatch(0xbfffffff, &DAT_LEFTSPEED);
-        LivePatch(0x3fffffff, &DAT_RIGHTSPEED);
-
-        return;
+    switch(currentMoveMod) {
+        case 0: {
+             LivePatch(0xa0030004, &LP_AUTOHOLDDOWN);
+            LivePatch(DEFAULT_SPEED_LEFT, &DAT_LEFTSPEED);
+            LivePatch(DEFAULT_SPEED_RIGHT, &DAT_RIGHTSPEED);
+            LivePatch(DEFAULT_SPEED_JUMP, &DAT_INITIALJUMPSPEED);
+            return;
+        }
+        case 1: {
+            LivePatch(0, &DAT_LEFTSPEED);
+            return;
+        }
+        case 2: {
+            LivePatch(0, &DAT_RIGHTSPEED);
+            return;
+        }
+        case 3: {
+            LivePatch(0, &DAT_INITIALJUMPSPEED);
+            return;
+        }
+        case 4: {
+            LivePatch(DEFAULT_SPEED_LEFT, &DAT_RIGHTSPEED);
+            LivePatch(DEFAULT_SPEED_RIGHT, &DAT_LEFTSPEED);
+            return;
+        }
+        case 5: {
+            LivePatch(0xC6FFE000, &DAT_LEFTSPEED);
+            LivePatch(0x46FFE000, &DAT_RIGHTSPEED);	
+            return;
+        }
     }
 
     return;
 }
 
 // Triggers at L: 41, W: 1, A: 255, because funny!
-// This will remove all instances of dAc_Py_c, which means the game refuses to commit video game.
+// This will remove all instances of dAc_Py_c, which means the video game refuses to commit video game.
 ext void NahFuckThat(bool delP1)
 {
     if (delP1)
@@ -186,30 +167,6 @@ ext void NahFuckThat(bool delP1)
     return;
 }
 
-/*ext bool ObjectBoundCheck(mVec3_c boundsMin, mVec3_c boundsMax, mVec3_c pos)
-{
-    bool xWithin = false, yWithin = false;
-
-    if (pos.x > boundsMin.x && pos.x < boundsMax.x)
-        xWithin = true;
-    if (pos.y > boundsMin.y && pos.y < boundsMax.y)
-        yWithin = true;
-
-#ifdef DEBUG_BOUNDS
-    OSReport("IsWithin: %i\n", xWithin && yWithin);
-#endif
-    return(xWithin && yWithin);
-}
-
-ext bool ObjectBoundCheck(mVec4_c boundsA, mVec4_c boundsB)
-{
-    return !(
-        boundsA.x + boundsA.z < boundsB.x - boundsB.z ||
-        boundsA.x - boundsA.z > boundsB.x + boundsB.z ||
-        boundsA.y + boundsA.w < boundsB.y - boundsB.w ||
-        boundsA.y - boundsA.w > boundsB.y + boundsB.w);
-}*/
-
 int FindNextFreeArrayEntry(void *arr[], int size)
 {
     for (int i = 0; i < size; i++)
@@ -228,7 +185,7 @@ int FindPointerInArray(void *arr[], int size, void *ptr)
     return 0xFFFF;
 }
 
-ext bool *isDemo(dAcPy_c *player)               { return (bool *) GetMemberFromOffset(player, 0x1460); }
+ext bool *isDemo(dAcPy_c *player)               { return (bool*) GetMemberFromOffset(player, 0x1460); }
 ext int *GetPlayerPowerState(dAcPy_c *player)   { return (int *) GetMemberFromOffset(player, 0x14E0); }
 ext int *checkGrounded(dAcPy_c *player)         { return (int *) GetMemberFromOffset(player, 0x10D4); }
 ext int *checkAllowedMoves(dAcPy_c *player)     { return (int *) GetMemberFromOffset(player, 0x10D8); }
@@ -242,43 +199,19 @@ ext bool isPause()
     return (bool)*GetMemberFromOffset(instance, 0x4);
 }
 
-// Entirely made by ChatGPT, still dont know how to bitshift, someone please teach me
-inline u32 NoJumping(u32 value)
-{
-    u32 x = (value >> 24) & 0xFF;
-    if (x == 1 || x == 3)
-        x = 0;
-    return((value & 0x00FFFFFF) | (x << 24));
-}
-
 ext void DisableItem(u32 ItemID, u32 replaceWith)
 {
+    if(replaceWith == NULL) replaceWith = POWER_BIG;
     int *itm = NULL;
     for (int i = 0; i < 4; i++)
     {
         if (!Players[i])
             continue;
         itm = GetPlayerPowerState(Players[i]);
-        if (itm && *itm == ItemID)
+        if (*itm == ItemID)
             *itm = replaceWith;
     }
     return;
-}
-
-ext void SetUpper(u32 *variable, u16 value)
-{
-    u32 val = *variable;
-    val &= 0x0000FFFF;
-    val |= (value << 16);
-    *variable = val;
-}
-
-ext void SetLower(u32 *variable, u16 value)
-{
-    u32 val = *variable;
-    val &= 0xFFFF0000;
-    val |= value;
-    *variable = val;
 }
 
 #ifdef DEBUG_PADV
@@ -381,15 +314,16 @@ ext void HandleHotkeys()
     return;
 }
 
-ext bool SetActorCollisionLayer(dActor_c* actor, char layer) {
-    if(dBg_c::m_bg_p->CheckExistLayer(layer)) {SetActorCollisionLayer_internal(actor, layer); return true; }
+ext bool SetActorCollisionLayer(register dActor_c* actor, register char layer) {
+    if(!actor) return;
+    if(dBg_c::m_bg_p->CheckExistLayer(layer)) {
+        SetActorCollisionLayer_Internal(actor, layer);
+    }
+
     return false;
 }
 
-ext void SetActorCollisionLayer_internal(dActor_c* actor, char layer) {
-    asm("addi r3, r3, 0x38F\n stb r4, 0(r3)");
-    return;
-}
+ext void SetActorCollisionLayer_Internal(register dActor_c* actor, register char layer) {asm("stb layer, 0x38F(actor)\n li r3, 1\n blr");}
 
 ext void SetPlayerBecomeJesus(register dAcPy_c* actor, register bool state) {
     asm("cmpwi r4, 1\n beq enable");

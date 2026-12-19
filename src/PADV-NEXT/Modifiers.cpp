@@ -585,7 +585,7 @@ ext void WaterStrangeness() {
     static int nextLayer = 0;
     static dBg_c *gm = dBg_c::m_bg_p;
     u8* mainVolume = (u8*)&DAT_WATERLAYERZERO;
-    if(!isInStage) return;
+    if(!isInStage || !gm) return;
     if(Delay > 0) {Delay--; return; }
     else Delay = 3;
     nextLayer++;
@@ -647,7 +647,22 @@ ext void LankyMario() {
 }
 
 ext void FishyBusiness() {
-    daBlooperNanny_c::SetSpawnID(0xA0);
+    ActorHookState[0] = true;
+    static int delay = 0;
+    static bool state = false;
+    FluidVolumeInfo_s* mainVolume = (FluidVolumeInfo_s*)GetMemberFromOffset(&DAT_WATERLAYERZERO, -0x1C);
+    OSReport("mainVOL: %p\n", mainVolume);
+    static const u32 Backup = mainVolume->active;
+    if(!state) mainVolume->active=0; else mainVolume->height=Backup;
+    state = !state;
+    return;
+}
+//They give me a creative blockade and its infuriating
+ext void FuckassGhostHousesOhHowIHateYou() {}
+
+ext void Lakicursion() {
+    LivePatch(CreateLoadImmediate(3,EN_ITEM), &LP_LAKITUSPAWNID);
+    LivePatch(CreateLoadImmediate(3,0xF9), &LP_LAKITUSPAWNSETTINGS);
 }
 
 

@@ -6,6 +6,7 @@
 
 #define ext extern "C"
 #define MODS_SIZE 31 //Mods Array Size
+#define HOOKS_SIZE 1
 
 #define INSTR_BLR 0x4e800020
 #define INSTR_NOP 0x60000000
@@ -59,6 +60,7 @@
 #include "PADV-NEXT/math.hpp"
 #include "PADV-NEXT/Utils.h"
 #include "PADV-NEXT/structs.hpp"
+#include "PADV-NEXT/ActorHooks.hpp"
 #include "PADV-NEXT/PoisonMap/PoisonMap.h" 
 #include "PADV-NEXT/OverlayObjects.h"
 #include "PADV-NEXT/ExecMng.h"

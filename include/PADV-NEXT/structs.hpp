@@ -24,187 +24,6 @@ enum ActorLayer
     BACKGROUND = 2
 };
 
-//Basically just my own names for the BcPoint, because that means i can keep the normal headers.
-struct TileCollider {
-    int mFlags;
-    int mLineA;
-    int mLineB;
-    int mDistance;
-    static const int Divider = 2048;
-
-    //Assumes *2048 scaled numbers
-    static TileCollider CreatePrescaled(int Flags, int LineA, int LineB, int Distance) {return TileCollider(Flags, LineA, LineB, Distance); }
-
-    //Assumes unscaled (*1) numbers, scales automatically
-    static TileCollider CreateUnscaled(int Flags, int LineA, int LineB, int Distance) { return CreatePrescaled(Flags, LineA * Divider, LineB * Divider, Distance); }
-
-    TileCollider(int Flags, int LineA, int LineB, int Distance) { mFlags = Flags; mLineA = LineA; mLineB = LineB; mDistance = Distance; }
-    ~TileCollider() {}
-};
-
-struct TileCollisionSet {
-    TileCollider mFoot;
-    TileCollider mHead;
-    TileCollider mWall;
-    TileCollider mVine;
-    void Multiply(float XMulti, float YMulti, int xCorr, int yCorr) {
-        mFoot.mLineA *= XMulti;
-        mFoot.mLineB *= XMulti;
-        mFoot.mDistance *= YMulti;
-        //out.mNormal.mFoot.mDistance += yCorr;
-        mHead.mLineA *= XMulti*1.5f;
-        mHead.mLineB *= XMulti*1.5f;
-        mHead.mDistance *= YMulti;
-        mHead.mDistance += yCorr;
-        mWall.mLineA *= YMulti;
-        mWall.mLineB *= YMulti;
-        mWall.mDistance *= XMulti;
-        mWall.mDistance += xCorr;
-        mVine.mLineA *= YMulti;
-        mVine.mLineB *= YMulti;
-        mVine.mDistance *= XMulti;
-        mVine.mDistance += xCorr;
-    }
-    TileCollisionSet(TileCollider Foot, TileCollider Head, TileCollider Wall, TileCollider Vine) : mFoot(Foot), mHead(Head), mWall(Wall), mVine(Vine) {}
-    TileCollisionSet(int FlagC[4], int LineAC[4], int LineBC[4], int DistanceC[4]) : 
-        mFoot(TileCollider::CreatePrescaled(FlagC[0], LineAC[0], LineBC[0], DistanceC[0])),
-        mHead(TileCollider::CreatePrescaled(FlagC[1], LineAC[1], LineBC[1], DistanceC[1])),
-        mWall(TileCollider::CreatePrescaled(FlagC[2], LineAC[2], LineBC[2], DistanceC[2])),
-        mVine(TileCollider::CreatePrescaled(FlagC[3], LineAC[3], LineBC[3], DistanceC[3]))
-        {}
-
-    ~TileCollisionSet() {}
-};
-
-struct TileCollisionOverride {
-    TileCollisionSet mNormal;
-    TileCollisionSet mCrouch;
-    TileCollisionSet mUnk1;
-    TileCollisionSet mUnk2;
-    TileCollisionSet mStar;
-
-    dAcPy_c* mOwner; //This should be out of range of the original code, so that it wont push this into
-    static const TileCollisionOverride* MiniBase() { return (const TileCollisionOverride*)&DAT_SMALLCOLLISION; }
-    static const TileCollisionOverride* NormalBase() { return (const TileCollisionOverride*)&DAT_NORMALCOLLISION; }
-    static const TileCollisionOverride* BigBase() { return (const TileCollisionOverride*)&DAT_SUPERCOLLISION; }
-
-    //DO NOT RUN THIS MORE THAN ONCE PER FRAME
-    static TileCollisionOverride CreateMultiplied(const TileCollisionOverride* copyFrom, float XMulti, float YMulti) {
-        TileCollisionOverride out = TileCollisionOverride(*copyFrom);
-
-        //This takes between 300-900 TimeBase ticks. Aka a cry for help.
-
-        //OSReport("LR: %p\n", FindMe());
-        int xCorr = Round(fres(XMulti) * 2048.f) / 2;
-        int yCorr = Round(fres(YMulti) * 2048.f);
-
-        //OSReport("XCorr: %i, YCorr: %i\n", xCorr, yCorr);
-        out.mNormal.Multiply(XMulti,YMulti,xCorr,yCorr);
-        out.mCrouch.Multiply(XMulti,YMulti,xCorr,yCorr);
-        out.mUnk1.Multiply(XMulti,YMulti,xCorr,yCorr);
-        out.mUnk2.Multiply(XMulti,YMulti,xCorr,yCorr);
-        out.mStar.Multiply(XMulti,YMulti,xCorr,yCorr);
-        return out;
-        /*
-        out.mNormal.mFoot.mLineA *= XMulti;
-        out.mNormal.mFoot.mLineB *= XMulti;
-        out.mNormal.mFoot.mDistance *= YMulti;
-        //out.mNormal.mFoot.mDistance += yCorr;
-        out.mNormal.mHead.mLineA *= XMulti;
-        out.mNormal.mHead.mLineB *= XMulti;
-        out.mNormal.mHead.mDistance *= YMulti;
-        out.mNormal.mHead.mDistance += yCorr;
-        out.mNormal.mWall.mLineA *= YMulti;
-        out.mNormal.mWall.mLineB *= YMulti;
-        out.mNormal.mWall.mDistance *= XMulti;
-        out.mNormal.mWall.mDistance += xCorr;
-        out.mNormal.mVine.mLineA *= YMulti;
-        out.mNormal.mVine.mLineB *= YMulti;
-        out.mNormal.mVine.mDistance *= XMulti;
-        out.mNormal.mVine.mDistance += xCorr;
-
-        out.mCrouch.mFoot.mLineA *= XMulti;
-        out.mCrouch.mFoot.mLineB *= XMulti;
-        out.mCrouch.mFoot.mDistance *= YMulti;
-        //out.mCrouch.mFoot.mDistance += yCorr;
-        out.mCrouch.mHead.mLineA *= XMulti;
-        out.mCrouch.mHead.mLineB *= XMulti;
-        out.mCrouch.mHead.mDistance *= YMulti;
-        out.mCrouch.mHead.mDistance += yCorr;
-        out.mCrouch.mWall.mLineA *= YMulti;
-        out.mCrouch.mWall.mLineB *= YMulti;
-        out.mCrouch.mWall.mDistance *= XMulti;
-        out.mCrouch.mWall.mDistance += xCorr;
-        out.mCrouch.mVine.mLineA *= YMulti;
-        out.mCrouch.mVine.mLineB *= YMulti;
-        out.mCrouch.mVine.mDistance *= XMulti;
-        out.mCrouch.mVine.mDistance += xCorr;
-
-        out.mUnk1.mFoot.mLineA *= XMulti;
-        out.mUnk1.mFoot.mLineB *= XMulti;
-        out.mUnk1.mFoot.mDistance *= YMulti;
-        //out.mUnk1.mFoot.mDistance += yCorr;
-        out.mUnk1.mHead.mLineA *= XMulti;
-        out.mUnk1.mHead.mLineB *= XMulti;
-        out.mUnk1.mHead.mDistance *= YMulti;
-        out.mUnk1.mHead.mDistance += yCorr;
-        out.mUnk1.mWall.mLineA *= YMulti;
-        out.mUnk1.mWall.mLineB *= YMulti;
-        out.mUnk1.mWall.mDistance *= XMulti;
-        out.mUnk1.mWall.mDistance += xCorr;
-        out.mUnk1.mVine.mLineA *= YMulti;
-        out.mUnk1.mVine.mLineB *= YMulti;
-        out.mUnk1.mVine.mDistance *= XMulti;
-        out.mUnk1.mVine.mDistance += xCorr;
-
-        out.mUnk2.mFoot.mLineA *= XMulti;
-        out.mUnk2.mFoot.mLineB *= XMulti;
-        out.mUnk2.mFoot.mDistance *= YMulti;
-        //out.mUnk2.mFoot.mDistance += yCorr;
-        out.mUnk2.mHead.mLineA *= XMulti;
-        out.mUnk2.mHead.mLineB *= XMulti;
-        out.mUnk2.mHead.mDistance *= YMulti;
-        out.mUnk2.mHead.mDistance += yCorr;
-        out.mUnk2.mWall.mLineA *= YMulti;
-        out.mUnk2.mWall.mLineB *= YMulti;
-        out.mUnk2.mWall.mDistance *= XMulti;
-        out.mUnk2.mWall.mDistance += xCorr;
-        out.mUnk2.mVine.mLineA *= YMulti;
-        out.mUnk2.mVine.mLineB *= YMulti;
-        out.mUnk2.mVine.mDistance *= XMulti;
-        out.mUnk2.mVine.mDistance += xCorr;
-
-        out.mStar.mFoot.mLineA *= XMulti;
-        out.mStar.mFoot.mLineB *= XMulti;
-        out.mStar.mFoot.mDistance *= YMulti;
-        //out.mStar.mFoot.mDistance += yCorr;
-        out.mStar.mHead.mLineA *= XMulti;
-        out.mStar.mHead.mLineB *= XMulti;
-        out.mStar.mHead.mDistance *= YMulti;
-        out.mStar.mHead.mDistance += yCorr;
-        out.mStar.mWall.mLineA *= YMulti;
-        out.mStar.mWall.mLineB *= YMulti;
-        out.mStar.mWall.mDistance *= XMulti;
-        out.mStar.mWall.mDistance += xCorr;
-        out.mStar.mVine.mLineA *= YMulti;
-        out.mStar.mVine.mLineB *= YMulti;
-        out.mStar.mVine.mDistance *= XMulti;
-        out.mStar.mVine.mDistance += xCorr;
-        return out;*/
-    }
-
-    TileCollisionOverride(TileCollisionSet Normal, TileCollisionSet Crouch, TileCollisionSet Unk1, TileCollisionSet Unk2, TileCollisionSet Star) : mNormal(Normal), mCrouch(Crouch), mUnk1(Unk1), mUnk2(Unk2), mStar(Star) {}
-    TileCollisionOverride(const TileCollisionOverride& other) : mNormal(other.mNormal), mCrouch(other.mCrouch), mUnk1(other.mUnk1), mUnk2(other.mUnk2), mStar(other.mStar) {}
-    TileCollisionOverride(int FlagC[20], int LineAC[20], int LineBC[20], int DistanceC[20]) : 
-    mNormal(FlagC, LineAC, LineBC, DistanceC),
-    mCrouch(FlagC + 4, LineAC + 4, LineBC + 4, DistanceC + 4),
-    mUnk1(FlagC + 8, LineAC + 8, LineBC + 8, DistanceC + 8),
-    mUnk2(FlagC + 12, LineAC + 12, LineBC + 12, DistanceC + 12),
-    mStar(FlagC + 16, LineAC + 16, LineBC + 16, DistanceC + 16)
-    {}
-    ~TileCollisionOverride() {}
-};
-
 // Level and World are 1-Indexed. Do not enter 0 unless it shouldnt ever work.
 struct Modifier
 {
@@ -520,6 +339,101 @@ typedef struct mVecInt_c
         this->y = NULL;
         this->z = NULL;
     }
+};
+
+//Basically just my own names for the BcPoint, because that means i can keep the normal headers.
+struct TileCollider {
+    int mFlags;
+    int mLineA;
+    int mLineB;
+    int mDistance;
+    static const int Divider = 2048;
+
+    //Assumes *2048 scaled numbers
+    static TileCollider CreatePrescaled(int Flags, int LineA, int LineB, int Distance) {return TileCollider(Flags, LineA, LineB, Distance); }
+
+    //Assumes unscaled (*1) numbers, scales automatically
+    static TileCollider CreateUnscaled(int Flags, int LineA, int LineB, int Distance) { return CreatePrescaled(Flags, LineA * Divider, LineB * Divider, Distance); }
+
+    TileCollider(int Flags, int LineA, int LineB, int Distance) { mFlags = Flags; mLineA = LineA; mLineB = LineB; mDistance = Distance; }
+    ~TileCollider() {}
+};
+
+struct TileCollisionSet {
+    TileCollider mFoot;
+    TileCollider mHead;
+    TileCollider mWall;
+    TileCollider mVine;
+    void Multiply(float XMulti, float YMulti, int xCorr, int yCorr) {
+        mFoot.mLineA *= XMulti;
+        mFoot.mLineB *= XMulti;
+        mFoot.mDistance *= YMulti;
+        //out.mNormal.mFoot.mDistance += yCorr;
+        mHead.mLineA *= XMulti*1.5f;
+        mHead.mLineB *= XMulti*1.5f;
+        mHead.mDistance *= YMulti;
+        mHead.mDistance += yCorr;
+        mWall.mLineA *= YMulti;
+        mWall.mLineB *= YMulti;
+        mWall.mDistance *= XMulti;
+        mWall.mDistance += xCorr;
+        mVine.mLineA *= YMulti;
+        mVine.mLineB *= YMulti;
+        mVine.mDistance *= XMulti;
+        mVine.mDistance += xCorr;
+    }
+    TileCollisionSet(TileCollider Foot, TileCollider Head, TileCollider Wall, TileCollider Vine) : mFoot(Foot), mHead(Head), mWall(Wall), mVine(Vine) {}
+    TileCollisionSet(int FlagC[4], int LineAC[4], int LineBC[4], int DistanceC[4]) : 
+        mFoot(TileCollider::CreatePrescaled(FlagC[0], LineAC[0], LineBC[0], DistanceC[0])),
+        mHead(TileCollider::CreatePrescaled(FlagC[1], LineAC[1], LineBC[1], DistanceC[1])),
+        mWall(TileCollider::CreatePrescaled(FlagC[2], LineAC[2], LineBC[2], DistanceC[2])),
+        mVine(TileCollider::CreatePrescaled(FlagC[3], LineAC[3], LineBC[3], DistanceC[3]))
+        {}
+
+    ~TileCollisionSet() {}
+};
+
+struct TileCollisionOverride {
+    TileCollisionSet mNormal;
+    TileCollisionSet mCrouch;
+    TileCollisionSet mUnk1;
+    TileCollisionSet mUnk2;
+    TileCollisionSet mStar;
+
+    dAcPy_c* mOwner; //This should be out of range of the original code, so that it wont push this into
+    static const TileCollisionOverride* MiniBase() { return (const TileCollisionOverride*)&DAT_SMALLCOLLISION; }
+    static const TileCollisionOverride* NormalBase() { return (const TileCollisionOverride*)&DAT_NORMALCOLLISION; }
+    static const TileCollisionOverride* BigBase() { return (const TileCollisionOverride*)&DAT_SUPERCOLLISION; }
+
+    //DO NOT RUN THIS MORE THAN ONCE PER FRAME
+    static TileCollisionOverride CreateMultiplied(const TileCollisionOverride* copyFrom, float XMulti, float YMulti) {
+        TileCollisionOverride out = TileCollisionOverride(*copyFrom);
+
+        //This takes between 300-900 TimeBase ticks. Aka a cry for help.
+
+        //OSReport("LR: %p\n", FindMe());
+        int xCorr = Round(fres(XMulti) * 2048.f) / 2;
+        int yCorr = Round(fres(YMulti) * 2048.f);
+
+        //OSReport("XCorr: %i, YCorr: %i\n", xCorr, yCorr);
+        out.mNormal.Multiply(XMulti,YMulti,xCorr,yCorr);
+        out.mCrouch.Multiply(XMulti,YMulti,xCorr,yCorr);
+        out.mUnk1.Multiply(XMulti,YMulti,xCorr,yCorr);
+        out.mUnk2.Multiply(XMulti,YMulti,xCorr,yCorr);
+        out.mStar.Multiply(XMulti,YMulti,xCorr,yCorr);
+        return out;
+    }
+
+    TileCollisionOverride(TileCollisionSet Normal, TileCollisionSet Crouch, TileCollisionSet Unk1, TileCollisionSet Unk2, TileCollisionSet Star) : mNormal(Normal), mCrouch(Crouch), mUnk1(Unk1), mUnk2(Unk2), mStar(Star) {}
+    TileCollisionOverride(const TileCollisionOverride& other) : mNormal(other.mNormal), mCrouch(other.mCrouch), mUnk1(other.mUnk1), mUnk2(other.mUnk2), mStar(other.mStar) {}
+    TileCollisionOverride(int FlagC[20], int LineAC[20], int LineBC[20], int DistanceC[20]) : 
+    mNormal(FlagC, LineAC, LineBC, DistanceC),
+    mCrouch(FlagC + 4, LineAC + 4, LineBC + 4, DistanceC + 4),
+    mUnk1(FlagC + 8, LineAC + 8, LineBC + 8, DistanceC + 8),
+    mUnk2(FlagC + 12, LineAC + 12, LineBC + 12, DistanceC + 12),
+    mStar(FlagC + 16, LineAC + 16, LineBC + 16, DistanceC + 16)
+    {}
+    ~TileCollisionOverride() {}
 };
 
 struct PhysicsOverride {

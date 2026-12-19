@@ -35,13 +35,6 @@ T Absnt(T value)
     return value;
 }
 
-//floatUtils.s
-inline float fres(float value);
-inline float fabs(float value);
-inline float fnabs(float value);
-inline void* FindMe();
-inline u64 getTB();
-
 inline mVec2_c MakeUniformVec2(float value) { return mVec2_c(value, value); }
 inline mVec3_c MakeUniformVec(float value) { return mVec3_c(value, value, value); }
 
@@ -75,5 +68,48 @@ inline mVec2_c RoundToNearestTile(mVec3_c pos) {
 inline bool IsNaN(float value) { return value != value; }
 inline bool IsVec2ContainNaN(mVec2_c vec) { return (vec.x != vec.x || vec.y != vec.y); }
 inline bool IsVecContainNaN(mVec3_c vec) { return (vec.x != vec.x || vec.y != vec.y || vec.z != vec.z); }
+
+//PPCUtils.s Imports | Marked 'inline' to keep mangled naming scheme
+inline float fres(float value);
+inline float fabs(float value);
+inline float fnabs(float value);
+inline void* FindMe();
+inline u64 getTB();
+inline void saveAllGPRs();
+inline void restAllGPRs();
+inline void* getGPRBackup();
+inline void* getGPRFromBackup(int idx);
+inline void blAbsolute(void* r3, u32 addr);
+inline void restSP();
+inline void restRTOC();
+inline void restGPR3();
+inline void restGPR4();
+inline void restGPR5();
+inline void restGPR6();
+inline void restGPR7();
+inline void restGPR8();
+inline void restGPR9();
+inline void restGPR10();
+inline void restGPR11();
+inline void restGPR12();
+inline void restGPR13();
+inline void restGPR14();
+inline void restGPR15();
+inline void restGPR16();
+inline void restGPR17();
+inline void restGPR18();
+inline void restGPR19();
+inline void restGPR20();
+inline void restGPR21();
+inline void restGPR22();
+inline void restGPR23();
+inline void restGPR24();
+inline void restGPR25();
+inline void restGPR26();
+inline void restGPR27();
+inline void restGPR28();
+inline void restGPR29();
+inline void restGPR30();
+inline void restGPR31();
 
 #endif

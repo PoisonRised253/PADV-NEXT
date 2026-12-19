@@ -45,7 +45,7 @@ const Modifier Mods[MODS_SIZE] = {
     Modifier(2,4,0, PRE, (void (*)(void *))BomberFish, 60, (void*)NULL, false, false),
     Modifier(3,4,0, PRE, (void (*)(void *))HuckMeSomeBalls, 15, (void*)NULL, false, false),
     Modifier(22,4,0, ALL, (void (*)(void *))LankyMario, 0, (void*)NULL, false, false),
-    Modifier(4,4,0, PRE, (void (*)(void *))FishyBusiness, 0, (void*)NULL, false, false)
+    Modifier(4,4,0, PRE, (void (*)(void *))FishyBusiness, 60, (void*)NULL, false, false)
 };
 
 PhysicsOverride* PhysicsOverrides[4] = {NULL};
@@ -76,15 +76,14 @@ void ExecMng::Reset(bool full) {
     for(int i = 0; i < MAX_OVERLAYOBJECTS; i++)
             { if(OverlayObjects[i]) OverlayObjects[i]->mDelayedDelete = true; }
     if(full) {
-        LivePatch(0x38600086, &LP_PARABOMBSPAWNID);
-        *daBoo_c::getGlobalScaler() = 1.f;
-        Spawners::daIcicle_c::SetGlobalScale(1);
-        daHuckit_c::SetSpawnID(0x11F); //Huckit Rock
+        Depatchinator();
         EnteredStage = false;
 
         for(int i = 0; i < 4; i++) {
             if(PhysicsOverrides[i]) delete PhysicsOverrides[i];
         }
+        for(int i = 0; i < HOOKS_SIZE; i++) 
+            ActorHookState[i] = false;
     }
 
     #ifdef PADV_EASYMODE
@@ -198,6 +197,27 @@ void* ExecMng::OnBcPickSource(void* out) {
     }
     if(chosen) out = GetMemberFromOffset((void*)chosen, (u32)offset * 0x40);
     return out;
+}
+
+//We doing a Doofenshmirtz with this one
+void ExecMng::Depatchinator() {
+    LivePatch(DEF_PARABOMBSPAWNID, &LP_PARABOMBSPAWNID);
+    LivePatch(DEF_LAKITUSPAWNID, &LP_LAKITUSPAWNID);
+    LivePatch(DEF_LAKITUSPAWNSETTINGS, &LP_LAKITUSPAWNSETTINGS);
+    LivePatch(DEF_CHEEPSPAWNID, &LP_CHEEPSPAWNID);
+    LivePatch(DEF_HUCKITSPAWNID, &LP_HUCKITSPAWNID);
+    LivePatch(DEF_BLOOPERNANNYSPAWNID, &LP_BLOOPERNANNYSPAWNID);
+    LivePatch(DEF_PIPESPAWNID_1, &LP_PIPESPAWNID_1);
+    LivePatch(DEF_PIPESPAWNID_2, &LP_PIPESPAWNID_2);
+    LivePatch(DEF_PSSLOTLIMIT_1, &LP_PSSLOTLIMIT_1);
+    LivePatch(DEF_PSSLOTLIMIT_2, &LP_PSSLOTLIMIT_2);
+
+    LivePatch(DEF_BOOSCALER, &DAT_BOOSCALER);
+    LivePatch(DEF_ICICLESIZE, &DAT_ICICLESIZE);
+    LivePatch(DEF_ICICLEGROW, &DAT_ICICLEGROW);
+    LivePatch(DEF_ICICLEFOOTLENGTH, &DAT_ICICLEFOOTLENGTH);
+    LivePatch(DEF_GIRDERUPSPEED, &DAT_GIRDERUPSPEED);
+    LivePatch(DEF_GIRDERDOWNSPEED, &DAT_GIRDERDOWNSPEED);
 }
 
 ext void* LookupBc() {

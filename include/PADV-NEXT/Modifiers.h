@@ -40,4 +40,6 @@ ext void BomberFish();
 ext void HuckMeSomeBalls();
 ext void LankyMario();
 ext void FishyBusiness();
+ext void FuckassGhostHousesOhHowIHateYou();
+ext void Lakicursion();
 #endif

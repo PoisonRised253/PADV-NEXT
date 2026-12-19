@@ -20,4 +20,4 @@ mkwcat: Another huge inspiration, and for releasing [various gecko codes](https:
 # Special Thanks:
 Monster Energy Drink: For keeping the Singular Dev operational **FOREVER**. (#NotSponsored) <br>
 Rukkus, Grim Salvo: For providing the songs that made this Project take off. (ill Sharp Minor, Classical VIP, Nine Circles | 1-300-Liquidate, Contact your local Liquidator) <br>
-My Friends for being Willing to participate in QA/Testing. <br>
+My Friends for being Wiilling to participate in QA/Testing. <br>
