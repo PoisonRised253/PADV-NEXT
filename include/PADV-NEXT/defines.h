@@ -5,7 +5,7 @@
 #endif
 
 #define ext extern "C"
-#define MODS_SIZE 31 //Mods Array Size
+#define MODS_SIZE 32 //Mods Array Size
 #define HOOKS_SIZE 1
 
 #define INSTR_BLR 0x4e800020

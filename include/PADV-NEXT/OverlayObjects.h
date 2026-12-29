@@ -15,25 +15,68 @@ class OverlayObjectBase {
     bool mDelayedDelete;
     virtual void Execute();
     virtual bool Verify();
+    virtual void* OnTriggerEvent();
+
     OverlayObjectBase(mVec2_c pos, mVec2_c scale, u16 OverlayedActorID);
     virtual ~OverlayObjectBase();
+};
+
+class dItemPlacer_c : public OverlayObjectBase {
+    private:
+    const sRangeDataF scrollOutRect;
+
+    public:
+    u32 mSettings;
+    u8 mQuantity;
+    bool mShouldSpawn;
+    bool mShouldDeletePostSpawn;
+    dActor_c* Spawned;
+
+    void Execute();
+    bool Verify();
+    void* OnTriggerEvent();
+    bool CheckCanSpawn();
+
+    static void createFromParam(float x, float y, u32 param, u16 OverlayedActorID);
+    dItemPlacer_c(mVec2_c pos, mVec2_c scale, bool shouldDelete, u32 settings, u8 quantity, u16 OverlayedActorID);
+    ~dItemPlacer_c();
 };
 
 class dDetectionField_c : public OverlayObjectBase {
     protected:
     bool mIsDirty;
-    mVec4_c mRect;
+    Rect2D mRect;
 
     virtual bool CheckOverlap(mVec2_c pos);
-    virtual mVec4_c genAndStoreRect();
+    virtual Rect2D genAndStoreRect();
 
     public:
     virtual void Apply(dActor_c* obj[]);
     void Execute();
     bool Verify();
+    void* OnTriggerEvent();
 
     dDetectionField_c(mVec2_c pos, mVec2_c scale, u16 OverlayedActorID);
     ~dDetectionField_c();
+};
+
+class dTrigger_c : public dDetectionField_c {
+    protected:
+    bool CheckOverlap(mVec2_c pos);
+    Rect2D genAndStoreRect();
+
+    public:
+    bool mIsActive;
+    bool mDontDelete;
+    OverlayObjectBase** mTarget;
+
+    void Execute();
+    bool Verify();
+    void* OnTriggerEvent();
+
+    static void createFromParam(float x, float y, u32 param, u16 OverlayedActorID);
+    dTrigger_c(mVec2_c pos, mVec2_c scale, OverlayObjectBase** target, u16 OverlayedActorID);
+    ~dTrigger_c();
 };
 
 class dBlower_c : public dDetectionField_c {
@@ -45,11 +88,13 @@ class dBlower_c : public dDetectionField_c {
     static const char* getEffectName();
     void Apply(dActor_c* obj[]);
     bool CheckOverlap(mVec2_c pos);
+
     public:
     static void createFromParam(float x, float y, u32 mParam, u16 OverlayedActorID);
     bool Verify();
     void Execute();
-    mVec4_c genAndStoreRect();
+    void* OnTriggerEvent();
+    Rect2D genAndStoreRect();
 
     dBlower_c(mVec3_c pos, mVec2_c scale, mVec2_c intensity, u16 OverlayedActorID);
     ~dBlower_c();
@@ -74,7 +119,7 @@ class dPlayerModifier_c : public dDetectionField_c {
     u32 mSpawnSettings;
     
     bool CheckOverlap(mVec2_c pos);
-    mVec4_c genAndStoreRect();
+    Rect2D genAndStoreRect();
     void Apply(dActor_c* obj[]); 
 
     static const char* getEffectName();
@@ -82,6 +127,7 @@ class dPlayerModifier_c : public dDetectionField_c {
     public:
     bool Verify();
     void Execute();
+    void* OnTriggerEvent();
 
     static void createFromParam(float x, float y, u32 param, u16 OverlayedActorID);
     dPlayerModifier_c(float x, float y, u8 xs, u8 ys, u16 OverlayedActorID);

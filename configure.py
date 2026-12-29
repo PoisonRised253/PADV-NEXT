@@ -447,7 +447,8 @@ cflags = $
   -rostr $
   -sdata 0 $
   -sdata2 0 $
-  -RTTI off{(dumb_constant + ' '.join(config.extra_cflags)) if config.extra_cflags else ''}
+  -RTTI off{(dumb_constant + ' '.join(config.extra_cflags)) if config.extra_cflags else ''} $
+  -warnings off
 
 asflags = $shared_flags
 

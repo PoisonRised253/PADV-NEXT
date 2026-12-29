@@ -665,6 +665,13 @@ ext void Lakicursion() {
     LivePatch(CreateLoadImmediate(3,0xF9), &LP_LAKITUSPAWNSETTINGS);
 }
 
+ext void TestingRoom() {
+    if(CallSpacer(60)) {
+        TryCreateOverlay(4, AC_AUTOSCROOL_SWICH);
+        TryCreateOverlay(3, DUMMY_DOOR_CHILD);
+    }
+}
+
 
 // Unused stuff:
 #ifdef PADV_UNUSED

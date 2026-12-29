@@ -5,7 +5,7 @@
 class ExecMng {
     public:
     static void Initialize();
-    static void Reset(bool);
+    static void Reset(ResetPhase);
     static void Execute(ExecPhase);
     static void OnPhysicsUpdate(dAcPy_c* plr);
     static void* OnBcPickSource(void* out); //r3=out_data, r28=plr

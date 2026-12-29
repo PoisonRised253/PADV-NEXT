@@ -42,4 +42,7 @@ ext void LankyMario();
 ext void FishyBusiness();
 ext void FuckassGhostHousesOhHowIHateYou();
 ext void Lakicursion();
+
+//Testing Room.
+ext void TestingRoom();
 #endif

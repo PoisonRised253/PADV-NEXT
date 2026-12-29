@@ -17,6 +17,12 @@ enum ExecPhase
     ALL = 3
 };
 
+enum ResetPhase
+{
+    ON_NEXT_SCENE=0,
+    ON_CREATE_SCENE=1
+};
+
 enum ActorLayer
 {
     NORMAL = 0,

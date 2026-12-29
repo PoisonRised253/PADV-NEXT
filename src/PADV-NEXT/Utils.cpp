@@ -36,14 +36,10 @@ ext bool GetPlayers()
     Players[1] = GetSpecificPlayerActor(1);
     Players[2] = GetSpecificPlayerActor(2);
     Players[3] = GetSpecificPlayerActor(3);
-    //if(Players[0] || Players[1] || Players[2] || Players[3]);
     return Players[0];
 }
 
-ext dEn_c *GetNextOfType(Actors actorID, void* start)
-{
-    return (dEn_c *)fManager_c::searchBaseByProfName(actorID, (fBase_c*)start);
-}
+ext dEn_c *GetNextOfType(Actors actorID, void* start) { return (dEn_c *)fManager_c::searchBaseByProfName(actorID, (fBase_c*)start); }
 
 //Function converts Item-Setting into Powerup.
 ext int GetPowerupType(u32 settings)
@@ -78,7 +74,9 @@ ext int GetPowerupType(u32 settings)
 volatile void LivePatch(u32 newInstr, void *addr)
 {
     *(u32*)addr = newInstr;
-#ifdef DEBUG_LP
+    DCFlushRange(addr, 4);
+    ICInvalidateRange(addr, 4);
+    #ifdef DEBUG_LP
     if (*addr != newInstr)
     {
         OSReport("LPIns Failure! Val: %p, At: %p\n", *addr, addr);
@@ -86,10 +84,8 @@ volatile void LivePatch(u32 newInstr, void *addr)
     }
     else
         OSReport("LPIns Success at: %p\n", addr);
-#endif
+    #endif
 
-    DCFlushRange(addr, 4);
-    ICInvalidateRange(addr, 4);
     return;
 }
 
@@ -108,33 +104,33 @@ ext void ModifyMovement(int mode)
     currentMoveMod = mode;
     switch(currentMoveMod) {
         case 0: {
-             LivePatch(0xa0030004, &LP_AUTOHOLDDOWN);
+            LivePatch(DEF_AUTOHOLDDOWN, &LP_AUTOHOLDDOWN);
             LivePatch(DEFAULT_SPEED_LEFT, &DAT_LEFTSPEED);
             LivePatch(DEFAULT_SPEED_RIGHT, &DAT_RIGHTSPEED);
             LivePatch(DEFAULT_SPEED_JUMP, &DAT_INITIALJUMPSPEED);
-            return;
+            break;
         }
         case 1: {
             LivePatch(0, &DAT_LEFTSPEED);
-            return;
+            break;
         }
         case 2: {
             LivePatch(0, &DAT_RIGHTSPEED);
-            return;
+            break;
         }
         case 3: {
             LivePatch(0, &DAT_INITIALJUMPSPEED);
-            return;
+            break;
         }
         case 4: {
             LivePatch(DEFAULT_SPEED_LEFT, &DAT_RIGHTSPEED);
             LivePatch(DEFAULT_SPEED_RIGHT, &DAT_LEFTSPEED);
-            return;
+            break;
         }
         case 5: {
             LivePatch(0xC6FFE000, &DAT_LEFTSPEED);
-            LivePatch(0x46FFE000, &DAT_RIGHTSPEED);	
-            return;
+            LivePatch(0x46FFE000, &DAT_RIGHTSPEED);
+            break;
         }
     }
 
@@ -407,22 +403,27 @@ ext void AntiBubble()
     return;
 }
 
+//Intended usage: To be paired with CallSpacer(), the higher the better, since we have at most 4 lookups.
+//Unless a visual element is spawned along side the item, use of CallSpacer(60) should be standard.
 ext bool TryCreateOverlay(int OverlayObjectType, Actors OverlayedActorID) {
     dActor_c *obj = GetNextOfType(OverlayedActorID, NULL);
-    int config;
-    if(!obj) return false; //The 'Any' case
+    int config = 0;
+    if(!obj) return false; //Early exit YAYY, point is basically just "if no single instance, we no do work now."
     for(int i = 0; i < 4; i++) {
         config = obj->mParam;
         if(config != 0) break;
         obj = GetNextOfType(OverlayedActorID, obj);
         if(!obj) return false;
     }
+    
     mVec3_c newPos = obj->mPos;
     //OSReport("Position=%f,%f\n", newPos.x, newPos.y);
 
     switch(OverlayObjectType) {
         case 1: dBlower_c::createFromParam(newPos.x, newPos.y, config, OverlayedActorID); break;
         case 2: dPlayerModifier_c::createFromParam(newPos.x, newPos.y, config, OverlayedActorID); break;
+        case 3: dItemPlacer_c::createFromParam(newPos.x, newPos.y, config, OverlayedActorID); break;
+        case 4: dTrigger_c::createFromParam(newPos.x, newPos.y, config, OverlayedActorID); break;
         default: return false;
     }
 
@@ -434,6 +435,36 @@ ext bool TryCreateOverlay(int OverlayObjectType, Actors OverlayedActorID) {
 ext void SetConveyerSpeed(dAcPy_c* player, float newSpeed) {
     *(float*)GetMemberFromOffset(player, 0x10C4) = newSpeed;
     return;
+}
+
+//This really is not used, but its a peice of PADV history and it needs to remain.
+//Also i know this is a VERY WILDLY incorrect way to ask wether a flagpole can be placed, but again, this is purely for Legacy Honoring
+//The Appropriate way would be asking the engine wether the flagpole res files are loaded
+ext bool DoesThisLevelAllowFlagPolesToBePlacedPleaseStopCrashingISwearToChrist() {
+    if(!dScStage_c::m_instance) return false;
+    int lvlID = dScStage_c::m_instance->mCurrCourse;
+    switch(lvlID) {
+        case STAGE_CANNON: goto nuh;
+        case STAGE_CASTLE: goto nuh;
+        case STAGE_CASTLE_2: goto nuh;
+        case STAGE_DOOMSHIP: goto nuh;
+        case STAGE_TOWER: goto nuh;
+        case STAGE_TOWER_2: goto nuh;
+        case STAGE_ENEMY: goto nuh;
+        case STAGE_ENEMY_2: goto nuh;
+        case STAGE_ENEMY_3: goto nuh;
+        case STAGE_KINOKO_HOUSE: goto nuh;
+        case STAGE_KINOKO_HOUSE_2: goto nuh;
+        case STAGE_KINOKO_HOUSE_3: goto nuh;
+        case STAGE_KINOKO_HOUSE_4: goto nuh;
+        case STAGE_KINOKO_HOUSE_5: goto nuh;
+        case STAGE_KINOKO_HOUSE_6: goto nuh;
+        case STAGE_KINOKO_HOUSE_7: goto nuh;
+        default: goto yuh;
+    }
+    
+    yuh: return true;
+    nuh: return false;
 }
 
 #ifdef DEBUG_BALLS

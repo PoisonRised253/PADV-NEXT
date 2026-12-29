@@ -45,7 +45,10 @@ const Modifier Mods[MODS_SIZE] = {
     Modifier(2,4,0, PRE, (void (*)(void *))BomberFish, 60, (void*)NULL, false, false),
     Modifier(3,4,0, PRE, (void (*)(void *))HuckMeSomeBalls, 15, (void*)NULL, false, false),
     Modifier(22,4,0, ALL, (void (*)(void *))LankyMario, 0, (void*)NULL, false, false),
-    Modifier(4,4,0, PRE, (void (*)(void *))FishyBusiness, 60, (void*)NULL, false, false)
+    Modifier(4,4,0, PRE, (void (*)(void *))FishyBusiness, 60, (void*)NULL, false, false),
+
+    //Testing Room (9-1)
+    Modifier(1,9,0, PRE, (void (*)(void *))TestingRoom, 0, (void*)NULL, false, false) 
 };
 
 PhysicsOverride* PhysicsOverrides[4] = {NULL};
@@ -57,9 +60,7 @@ void ExecMng::Initialize() {
     OSReport("PADV Initialization Completed\n");
 }
 
-//False = onNextScene
-//True = onSceneCreate
-void ExecMng::Reset(bool full) {
+void ExecMng::Reset(ResetPhase phase) {
     #ifdef DEBUG_EXEC_EXTREME
     OSReport("Reset Type: %i\n", full);
     #endif
@@ -67,7 +68,7 @@ void ExecMng::Reset(bool full) {
     ModifyMovement(0);
     
     #ifdef DEBUG_BROKENSWITCH
-    if(!full) {
+    if(phase == ON_NEXT_SCENE) {
         dBaseActor_c* wmSwitchBroken = GetNextOfType(WM_SWITCH, NULL);
         if(wmSwitchBroken) {wmSwitchBroken->deleteRequest(); OSReport("Killed the Switch, hehe Killswitch\n");}
     }
@@ -75,7 +76,7 @@ void ExecMng::Reset(bool full) {
 
     for(int i = 0; i < MAX_OVERLAYOBJECTS; i++)
             { if(OverlayObjects[i]) OverlayObjects[i]->mDelayedDelete = true; }
-    if(full) {
+    if(phase == ON_CREATE_SCENE) {
         Depatchinator();
         EnteredStage = false;
 
@@ -220,6 +221,7 @@ void ExecMng::Depatchinator() {
     LivePatch(DEF_GIRDERDOWNSPEED, &DAT_GIRDERDOWNSPEED);
 }
 
+//Replaces the original function
 ext void* LookupBc() {
     asm("lis r3,0x8032");
     asm("rlwinm r4,r4,2,0,29");
@@ -228,7 +230,6 @@ ext void* LookupBc() {
     asm("lwzx r3,r3,r4");
     asm("add r3,r3,r0");
     asm("blr");
-    //Replaces the original function
 }
 
 //Execution Hooks
@@ -238,8 +239,8 @@ kmBranchDefCpp(0x800552b0, NULL, void, void) { ExecMng::OnPhysicsUpdate(NULL); }
 kmCallDefCpp(0x80142784, void, void)         { ExecMng::OnBcPickSource(LookupBc()); }
 
 kmBranchDefCpp(0x8015d82c, NULL, void, void) { ExecMng::Initialize(); }
-kmBranchDefCpp(0x800bbbb4, NULL, void, void) { ExecMng::Reset(true);  }
-kmBranchDefCpp(0x800e2030, NULL, void, void) { ExecMng::Reset(false); }
+kmBranchDefCpp(0x800bbbb4, NULL, void, void) { ExecMng::Reset(ON_CREATE_SCENE);  }
+kmBranchDefCpp(0x800e2030, NULL, void, void) { ExecMng::Reset(ON_NEXT_SCENE); }
 
 #ifdef PADV_PMAP_ENABLE
 kmBranchDefCpp(0x800F36B0, NULL, void, int w, int sw) { PoisonMapData::Initialize(w, sw); }

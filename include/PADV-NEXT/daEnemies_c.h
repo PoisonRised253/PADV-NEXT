@@ -490,7 +490,7 @@ public:
             case 2: visScale = 1.6f; physScale = 256.f; break;
             case 3: visScale = 2.5f; physScale = 400.f; break;
             case 4: visScale = 3.2f; physScale = 512.f; break;
-            case 5: visScale = 0.5f; physScale = 00.f; break;
+            case 5: visScale = 0.5f; physScale = 0.f; break;
             case 6: visScale = 0.7f; physScale = 112.f; break;
             case 7: visScale = 1.0f; physScale = 160.f; break;
             default: return;

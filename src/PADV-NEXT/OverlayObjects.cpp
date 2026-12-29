@@ -1,5 +1,9 @@
 #include "PADV-NEXT/OverlayObjects.h"
 #include "PADV-NEXT/math.hpp"
+
+//Friendly reminder that Verify() is called once before execution, by ExecMng,
+//and once after the Core Execute function has been executed. This is done so that invalidation has immediate effect and may change in the future.
+
 extern OverlayObjectBase *OverlayObjects[MAX_OVERLAYOBJECTS];
 
 OverlayObjectBase::OverlayObjectBase(mVec2_c pos, mVec2_c scale, u16 OverlayedActorID) : OVERLAYED_ACTOR(OverlayedActorID)
@@ -33,14 +37,70 @@ bool OverlayObjectBase::Verify()
     return true;
 }
 
+//OverlayObjectBase Inheritors Section
+//Class list: dItemPlacer_c, dDetectionField
+dItemPlacer_c::dItemPlacer_c(mVec2_c pos, mVec2_c scale, bool shouldDelete, u32 settings, u8 quantity, u16 OverlayedActorID) : OverlayObjectBase(pos, scale, OverlayedActorID), scrollOutRect(8,8,8,8) {
+    mShouldDeletePostSpawn = shouldDelete;
+    mShouldSpawn = false;
+    mSettings = settings;
+    mQuantity = quantity;
+}
+
+void dItemPlacer_c::Execute() {
+    if(!mShouldSpawn) goto end;
+    //OSReport("ItemPlacer running\n");
+    if(CheckCanSpawn()) {
+        Spawned = dActor_c::construct(EN_ITEM, mSettings, &PromoteVec(mPos), &mAng3_c::Zero, 0); 
+        mQuantity--;
+        if(mShouldDeletePostSpawn) mDelayedDelete = true;
+    }
+    end: Verify();
+    return;
+}
+
+void* dItemPlacer_c::OnTriggerEvent() {
+    mShouldSpawn = true;
+    //OSReport("dItemPlacer_c: Trigger Event Recieved\n");
+}
+
+bool dItemPlacer_c::CheckCanSpawn() {
+    bool previousIsGone = (Spawned == NULL); 
+    bool vanillaCheckSuccess = true;
+    //Gonna disect the ops cuz my brain is shitting itself :sob:
+    if(!previousIsGone) {
+        u16 objIdent = *(u16*)GetMemberFromOffset(Spawned, 0xC);
+        //OSReport("Identifier is %p\n", objIdent);
+        if(objIdent == EN_ITEM) return false; // Object still exists | Dont Clear
+        previousIsGone = true;
+        Spawned = NULL;
+    }
+    bool result = (mQuantity > 0 && mShouldSpawn && previousIsGone && vanillaCheckSuccess);
+    //if(!result) OSReport("Conds: %i, %i, %i, %i\n", mQuantity, mShouldSpawn, previousIsGone, vanillaCheckSuccess);
+    return result;
+}
+
+void dItemPlacer_c::createFromParam(float x, float y, u32 param, u16 OverlayedActorID) {
+    u8 Quantity = ((param & 0xF0000000) >> 28);
+    bool shouldDelete = ((param & 0x0F000000) >> 24);
+    u32 Settings = (param & 0x00FFFFFF);
+
+    //OSReport("ItemPlacer has been placeth\n");
+    new dItemPlacer_c(MakeVec2(x,y), MakeVec2(1,1), shouldDelete, Settings, Quantity, OverlayedActorID);
+}
+
 dDetectionField_c::dDetectionField_c(mVec2_c pos, mVec2_c scale, u16 OverlayedActorID) : OverlayObjectBase(pos, scale, OverlayedActorID)
 {
     mIsDirty = true;
+
+    float yst = (scale.y * 16);
+    if(this->OVERLAYED_ACTOR == (u16)DUMMY_DOOR_CHILD)
+        yst += 24;
+    mPos.y += yst;
 }
 
-mVec4_c dDetectionField_c::genAndStoreRect()
+Rect2D dDetectionField_c::genAndStoreRect()
 {
-    mVec4_c out = mVec4_c(
+    Rect2D out = Rect2D(
         mPos.x - (mScale.x / 2),
         mPos.y - (mScale.y / 2),
         mPos.x + (mScale.x / 2),
@@ -54,7 +114,7 @@ mVec4_c dDetectionField_c::genAndStoreRect()
 
 bool dDetectionField_c::CheckOverlap(mVec2_c pos)
 {
-    static const mVec4_c Zero = mVec4_c(0, 0, 0, 0);
+    static const Rect2D Zero = Rect2D(0, 0, 0, 0);
     if (mRect == Zero || mIsDirty)
         genAndStoreRect();
     return pos.x >= mRect.x &&
@@ -62,6 +122,8 @@ bool dDetectionField_c::CheckOverlap(mVec2_c pos)
            pos.y >= mRect.y &&
            pos.y <= mRect.w;
 }
+
+//OverlayObjectBase End; dDetectionField_c Inheritors Section
 
 // mVec2_c Rect is now *32 scaled, to avoid manual math lol (32 cuz both sides)
 dBlower_c::dBlower_c(mVec3_c pos, mVec2_c rect, mVec2_c intensity, u16 OverlayedActorID) : dDetectionField_c(mVec2_c(pos.x, pos.y), mVec2_c(rect.x * 32, rect.y * 32), OverlayedActorID), mEff(mEf::effect_c())
@@ -92,10 +154,10 @@ void dBlower_c::Execute()
 }
 
 // Generates mVec2_c BL, mVec2_c TR and smashes them together into one struct
-mVec4_c dBlower_c::genAndStoreRect()
+Rect2D dBlower_c::genAndStoreRect()
 {
     mFrameIntensity = mIntensity / 60;
-    mVec4_c out = mVec4_c(
+    Rect2D out = Rect2D(
         mPos.x - (mScale.x / 2),
         mPos.y - ((mScale.y / 2) * 1.5f),
         mPos.x + (mScale.x / 2),
@@ -217,11 +279,6 @@ void dPlayerModifier_c::createFromParam(float x, float y, u32 param, u16 Overlay
     x -= 8;
     dPlayerModifier_c *pMod = new dPlayerModifier_c(x, y, xs, ys, OverlayedActorID);
 
-    float yst = (ys * 32) / 2;
-    if(pMod->OVERLAYED_ACTOR == (u16)DUMMY_DOOR_CHILD)
-        yst += 24;
-    y += yst;
-
     char actorSelect = ((param & 0x00F00000) >> 20), powerSelect = ((param & 0x000F0000) >> 16), layerSelect = ((param & 0x0000F000) >> 12);
     bool force = (param & 0x0000000F);
     pMod->mForce = force;
@@ -261,9 +318,9 @@ dPlayerModifier_c::dPlayerModifier_c(float x, float y, u8 xs, u8 ys, u16 Overlay
 
 //This line of code, makes a beautifiul effect appear, use with CallSpacer(30)
 //SpawnEffect("Wm_bs_kameckmagic", 0, &this->pos, &r, &MakeVec(this->aoeX / 32, this->aoeY / 64, 1));
-mVec4_c dPlayerModifier_c::genAndStoreRect()
+Rect2D dPlayerModifier_c::genAndStoreRect()
 {
-    mVec4_c out = dDetectionField_c::genAndStoreRect();
+    Rect2D out = dDetectionField_c::genAndStoreRect();
     static const mVec3_c one = mVec3_c(1,1,1);
 
     LUC.createEffect(getEffectName(), 0, &mVec3_c(out.x, out.y, 9000), &mAng3_c::Zero, &one);
@@ -274,20 +331,68 @@ mVec4_c dPlayerModifier_c::genAndStoreRect()
     return out;
 }
 
-// Literal Inlines
+dTrigger_c::dTrigger_c(mVec2_c pos, mVec2_c scale, OverlayObjectBase** target, u16 OverlayedActorID) : dDetectionField_c(pos, scale, OverlayedActorID) {
+    mPos = pos;
+    mScale = scale;
+    mTarget = target;
+}
+
+void dTrigger_c::Execute() {
+    if(!mIsActive) return;
+    if(!*mTarget) goto end;
+    OverlayObjectBase* triggerOut = *mTarget;
+    for(int i = 0; i < 4; i++) {
+        if(!Players[i]) continue;
+        if(CheckOverlap(DemoteVec(Players[i]->mPos))) {
+            triggerOut->OnTriggerEvent();
+            if(!mDontDelete) mDelayedDelete = true;
+        }
+    }
+    end:
+    Verify();
+}
+
+void dTrigger_c::createFromParam(float x, float y, u32 param, u16 OverlayedActorID) {
+    float xs = (((param & 0xF0000000) >> 28) + (((param & 0x0F000000) >> 24) / 10)) * 32;
+    float ys = (((param & 0x00F00000) >> 20) + (((param & 0x000F0000) >> 16) / 10)) * 32;
+    bool dontDestroy = ((param & 0x0000F000) >> 12) > 0;
+    bool isActiveOnStart = ((param & 0x00000F00) >> 8) > 0;
+    u32 tRaw = (param & 0x000000FF);
+    OverlayObjectBase** target = &OverlayObjects[tRaw];
+    dTrigger_c* out = new dTrigger_c(MakeVec2(x,y), MakeVec2(xs,ys), target, OverlayedActorID);
+    out->mIsActive = isActiveOnStart;
+    out->mDontDelete = dontDestroy;
+    OSReport("Trigger has been spawned, targetSlot: %i, %p\n", tRaw, target);
+}
+//dDetectionField_c End
+
+// Literal Inlines | These are all the lines i could just make a single line, They will likely not be orderer after a while :sob:
 void OverlayObjectBase::Execute() { this->Verify(); }
+void* OverlayObjectBase::OnTriggerEvent() { OSReport("Generic Trigger Event\n"); }
+
+bool dItemPlacer_c::Verify() { return OverlayObjectBase::Verify(); }
+dItemPlacer_c::~dItemPlacer_c() {}
+
+bool dTrigger_c::CheckOverlap(mVec2_c pos) { return dDetectionField_c::CheckOverlap(pos); }
+Rect2D dTrigger_c::genAndStoreRect() { return dDetectionField_c::genAndStoreRect(); }
+bool dTrigger_c::Verify() { return dDetectionField_c::Verify(); }
+void* dTrigger_c::OnTriggerEvent() { mIsActive = !mIsActive; OSReport("Trigger->Trigger Event\n"); return (void*)mIsActive; };
+dTrigger_c::~dTrigger_c() {}
 
 void dDetectionField_c::Execute() { this->Verify(); }
 void dDetectionField_c::Apply(dActor_c *obj[]) {}
 bool dDetectionField_c::Verify() { return OverlayObjectBase::Verify(); }
+void* dDetectionField_c::OnTriggerEvent() { return NULL; }
 dDetectionField_c::~dDetectionField_c() {}
 
 bool dBlower_c::Verify() { return dDetectionField_c::Verify(); }
 bool dBlower_c::CheckOverlap(mVec2_c pos) { return dDetectionField_c::CheckOverlap(pos); }
 const char *dBlower_c::getEffectName() { return "Wm_ob_stream"; }
+void* dBlower_c::OnTriggerEvent() { return NULL; }
 dBlower_c::~dBlower_c() {}
 
 bool dPlayerModifier_c::Verify() { return dDetectionField_c::Verify(); }
 bool dPlayerModifier_c::CheckOverlap(mVec2_c pos) { return dDetectionField_c::CheckOverlap(pos); }
 const char *dPlayerModifier_c::getEffectName() { return "Wm_en_bubble"; }
+void* dPlayerModifier_c::OnTriggerEvent() { return NULL; }
 dPlayerModifier_c::~dPlayerModifier_c() {}

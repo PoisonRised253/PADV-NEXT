@@ -29,6 +29,7 @@ ext bool IsPlayerStateEqual(dAcPy_c* player, sFStateID_c<dAcPy_c> Comparitor);
 ext void AntiBubble();
 ext bool TryCreateOverlay(int OverlayObjectType, Actors OverlayedActorID);
 ext void SetConveyerSpeed(dAcPy_c* player, float newSpeed);
+ext bool DoesThisLevelAllowFlagPolesToBePlacedPleaseStopCrashingISwearToChrist();
 
 int FindNextFreeArrayEntry(void* Arr[], int);
 int FindPointerInArray(void* Arr[], int, void*);
