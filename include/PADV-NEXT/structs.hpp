@@ -9,27 +9,6 @@ extern int FindPointerInArray(void *arr[], int size, void *ptr);
 extern "C" void SetConveyerSpeed(dAcPy_c*, float);
 extern "C" int *checkGrounded(dAcPy_c*);
 
-enum ExecPhase
-{
-    NONE = 0,
-    PRE = 1,
-    POST = 2,
-    ALL = 3
-};
-
-enum ResetPhase
-{
-    ON_NEXT_SCENE=0,
-    ON_CREATE_SCENE=1
-};
-
-enum ActorLayer
-{
-    NORMAL = 0,
-    FOREGROUND = 1,
-    BACKGROUND = 2
-};
-
 // Level and World are 1-Indexed. Do not enter 0 unless it shouldnt ever work.
 struct Modifier
 {

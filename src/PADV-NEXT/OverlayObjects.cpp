@@ -4,18 +4,16 @@
 //Friendly reminder that Verify() is called once before execution, by ExecMng,
 //and once after the Core Execute function has been executed. This is done so that invalidation has immediate effect and may change in the future.
 
-extern OverlayObjectBase *OverlayObjects[MAX_OVERLAYOBJECTS];
-
 OverlayObjectBase::OverlayObjectBase(mVec2_c pos, mVec2_c scale, u16 OverlayedActorID) : OVERLAYED_ACTOR(OverlayedActorID)
 {
     mPos = pos;
     mScale = scale;
     mDelayedDelete = false;
-    int freeSlot = FindNextFreeArrayEntry((void **)OverlayObjects, MAX_OVERLAYOBJECTS);
+    int freeSlot = FindNextFreeArrayEntry((void **)Context.mOverlayObjects, MAX_OVERLAYOBJECTS);
     if (freeSlot != 0xFFFF)
     {
         mAssignedSlot = freeSlot;
-        OverlayObjects[freeSlot] = this;
+        Context.mOverlayObjects[freeSlot] = this;
     }
     else
         mAssignedSlot = -1;
@@ -24,12 +22,12 @@ OverlayObjectBase::OverlayObjectBase(mVec2_c pos, mVec2_c scale, u16 OverlayedAc
 OverlayObjectBase::~OverlayObjectBase()
 {
     if (mAssignedSlot != -1)
-        OverlayObjects[mAssignedSlot] = NULL;
+        Context.mOverlayObjects[mAssignedSlot] = NULL;
 }
 
 bool OverlayObjectBase::Verify()
 {
-    if (mAssignedSlot == -1 || mDelayedDelete || !isInStage)
+    if (mAssignedSlot == -1 || mDelayedDelete || !Context.mIsStageLoaded)
     {
         delete this;
         return false;
@@ -44,6 +42,11 @@ dItemPlacer_c::dItemPlacer_c(mVec2_c pos, mVec2_c scale, bool shouldDelete, u32 
     mShouldSpawn = false;
     mSettings = settings;
     mQuantity = quantity;
+
+    float yst = (scale.y * 16);
+    if(this->OVERLAYED_ACTOR == (u16)DUMMY_DOOR_CHILD)
+        yst += 24;
+    mPos.y += yst;
 }
 
 void dItemPlacer_c::Execute() {
@@ -91,11 +94,6 @@ void dItemPlacer_c::createFromParam(float x, float y, u32 param, u16 OverlayedAc
 dDetectionField_c::dDetectionField_c(mVec2_c pos, mVec2_c scale, u16 OverlayedActorID) : OverlayObjectBase(pos, scale, OverlayedActorID)
 {
     mIsDirty = true;
-
-    float yst = (scale.y * 16);
-    if(this->OVERLAYED_ACTOR == (u16)DUMMY_DOOR_CHILD)
-        yst += 24;
-    mPos.y += yst;
 }
 
 Rect2D dDetectionField_c::genAndStoreRect()
@@ -171,7 +169,7 @@ Rect2D dBlower_c::genAndStoreRect()
 
 void dBlower_c::Apply(dActor_c *obj[])
 {
-    if (!obj[0] || !isInStage)
+    if (!obj[0] || !Context.mIsStageLoaded)
         return;
     for (int i = 0; i < Capacity; i++)
     {
@@ -277,6 +275,7 @@ void dPlayerModifier_c::createFromParam(float x, float y, u32 param, u16 Overlay
 {
     char xs = ((param & 0xF0000000) >> 28), ys = ((param & 0x0F000000) >> 24);
     x -= 8;
+    
     dPlayerModifier_c *pMod = new dPlayerModifier_c(x, y, xs, ys, OverlayedActorID);
 
     char actorSelect = ((param & 0x00F00000) >> 20), powerSelect = ((param & 0x000F0000) >> 16), layerSelect = ((param & 0x0000F000) >> 12);
@@ -339,6 +338,7 @@ dTrigger_c::dTrigger_c(mVec2_c pos, mVec2_c scale, OverlayObjectBase** target, u
 
 void dTrigger_c::Execute() {
     if(!mIsActive) return;
+    if(!mTarget) { mDelayedDelete = true; goto end; }
     if(!*mTarget) goto end;
     OverlayObjectBase* triggerOut = *mTarget;
     for(int i = 0; i < 4; i++) {
@@ -358,7 +358,7 @@ void dTrigger_c::createFromParam(float x, float y, u32 param, u16 OverlayedActor
     bool dontDestroy = ((param & 0x0000F000) >> 12) > 0;
     bool isActiveOnStart = ((param & 0x00000F00) >> 8) > 0;
     u32 tRaw = (param & 0x000000FF);
-    OverlayObjectBase** target = &OverlayObjects[tRaw];
+    OverlayObjectBase** target = &Context.mOverlayObjects[tRaw];
     dTrigger_c* out = new dTrigger_c(MakeVec2(x,y), MakeVec2(xs,ys), target, OverlayedActorID);
     out->mIsActive = isActiveOnStart;
     out->mDontDelete = dontDestroy;

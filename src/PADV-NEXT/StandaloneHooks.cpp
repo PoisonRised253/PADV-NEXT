@@ -46,7 +46,7 @@ ext volatile void FallPlatformPatch() {
 ext void DeathMushHandler(dAcPy_c *toucher)
 {
     asm("lwz r25, +0x04(r31)\nandi. r25, r25, 0xFF\ncmpwi r25, 0xF9\n bne+ skip");
-    smitePlayer = (dEn_c *)toucher;
+    Context.mDeathMushroomVictim = (dEn_c *)toucher;
     asm("skip:");
     return;
 }

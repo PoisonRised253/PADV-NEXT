@@ -1,7 +1,6 @@
 #ifndef __H_PREDEFS
 #define __H_PREDEFS
 #include "types_nw4r.h"
-extern int FrameTimer;
 
 extern void* LP_ONEUPEFFECT; //=0x801591F0
 extern void* LP_BRICKTIMER; //=0x800E3AB8
@@ -93,11 +92,37 @@ extern void* DAT_SUPERCOLLISION; //=0x802f56c0
 #define DEF_NORMALCOLLISION 0x000c8001
 #define DEF_SUPERCOLLISION 0x000c8001
 
+enum ExecPhase {
+    NONE = 0,
+    PRE = 1,
+    POST = 2,
+    ALL = 3
+};
+
+enum ResetPhase {
+    SCENE_NOT_RESET=0,
+    ON_NEXT_SCENE=1,
+    ON_CREATE_SCENE=2
+};
+
+enum MovementModifier {
+    MOVE_NORMAL=0,
+    MOVE_NORIGHT=1,
+    MOVE_NOLEFT=2,
+    MOVE_NOLIFT=3,
+    MOVE_INVERSE=4,
+    MOVE_MAXIMIZE=5
+};
+
+enum ActorLayer {
+    NORMAL = 0,
+    FOREGROUND = 1,
+    BACKGROUND = 2
+};
+
 // More CallsPerSecond = Less Calls. Basically inverted... Think 30 = 2 Calls/s
 extern "C" bool CallSpacer(int callsPerSecond);
-
 extern "C" u32 *GetMemberFromOffset(void *object, u32 offset);
-
 extern "C" static const u32 CreateLoadImmediate(u8 reg, u16 val) {
     return (0x38000000 | (reg << 21) | val);
 }

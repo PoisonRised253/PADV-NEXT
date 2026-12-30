@@ -1,15 +1,23 @@
 #include "PADV-NEXT/ExecMng.h"
 const char* Signature = "\nIn some cases, extreme high blood sugar can lead to coma or death.\nOther risks include decreases in white blood cells, which can be serious,\ndizziness upon standing, seizures, trouble swallowing,\nand impaired judgement or motor skill\n";
-int FrameTimer = 0;
-ExecPhase currentPhase;
-bool isInitialized = false;
-bool isInStage = false;
-bool EnteredStage = false;
-dEn_c* smitePlayer = NULL;
+
+ExecutionContext Context = {
+    NONE,
+    SCENE_NOT_RESET,
+    MOVE_NORMAL,
+    false,
+    false,
+    false,
+    {false},
+    NULL,
+    NULL,
+    {NULL},
+    {NULL}
+};
 
 dAcPy_c* Players[4] = {NULL};
 dGameKeyCore_c* Inputs[4] = {NULL};
-OverlayObjectBase* OverlayObjects[MAX_OVERLAYOBJECTS] = {NULL};
+
 const Modifier Mods[MODS_SIZE] = {
     //W1
     Modifier(41, 1, 0, POST, (void (*)(void *))NahFuckThat, 0, (void *)true, true, true),
@@ -51,11 +59,9 @@ const Modifier Mods[MODS_SIZE] = {
     Modifier(1,9,0, PRE, (void (*)(void *))TestingRoom, 0, (void*)NULL, false, false) 
 };
 
-PhysicsOverride* PhysicsOverrides[4] = {NULL};
-
 void ExecMng::Initialize() {
     Spawners::daIcicle_c::SetGlobalScale(1); //Run this to cache SMC's to avoid false base-data
-    isInitialized = true;
+    Context.mIsInitialized = true;
     OSReport("PADV: %s\n", Signature);
     OSReport("PADV Initialization Completed\n");
 }
@@ -64,8 +70,10 @@ void ExecMng::Reset(ResetPhase phase) {
     #ifdef DEBUG_EXEC_EXTREME
     OSReport("Reset Type: %i\n", full);
     #endif
+    Context.mLastResetPhase = phase;
+    Context.mIsLastResetOver = false;
     dSys_c::setFrameRate(1);
-    ModifyMovement(0);
+    ModifyMovement(MOVE_NORMAL);
     
     #ifdef DEBUG_BROKENSWITCH
     if(phase == ON_NEXT_SCENE) {
@@ -75,16 +83,16 @@ void ExecMng::Reset(ResetPhase phase) {
     #endif
 
     for(int i = 0; i < MAX_OVERLAYOBJECTS; i++)
-            { if(OverlayObjects[i]) OverlayObjects[i]->mDelayedDelete = true; }
+            { if(Context.mOverlayObjects[i]) Context.mOverlayObjects[i]->mDelayedDelete = true; }
     if(phase == ON_CREATE_SCENE) {
         Depatchinator();
-        EnteredStage = false;
+        Context.mHasEnteredStageManual = false;
 
         for(int i = 0; i < 4; i++) {
-            if(PhysicsOverrides[i]) delete PhysicsOverrides[i];
+            if(Context.mPhysicsOverrides[i]) delete Context.mPhysicsOverrides[i];
         }
         for(int i = 0; i < HOOKS_SIZE; i++) 
-            ActorHookState[i] = false;
+            Context.mActorHookState[i] = false;
     }
 
     #ifdef PADV_EASYMODE
@@ -108,46 +116,49 @@ void ExecMng::Reset(ResetPhase phase) {
     #ifdef DEBUG_EXEC_EXTREME
     OSReport("Passed on phase %i\n", full);
     #endif
+    Context.mIsLastResetOver = true;
     return;
 }
 
 //BeginFrame, EndFrame
 void ExecMng::Execute(ExecPhase phase) {
-    if(!isInitialized) return;
+    if(!Context.mIsInitialized || !Context.mIsLastResetOver) return;
 
     if (!GetPlayers() || !GetAllInputs()) return;
-    isInStage = (bool)(dScStage_c::m_instance && Players[0] && Players[0]->mPos.x != 0);
+    Context.mIsStageLoaded = (bool)(dScStage_c::m_instance && Players[0] && Players[0]->mPos.x != 0);
     HandleHotkeys();
-    currentPhase = phase;
+    Context.mCurrentPhase = phase;
     if (phase == PRE)
     {
-        FrameTimer++;
+        Context.mFrameTimer++;
         #ifdef DEBUG_EXEC_EXTREME
             OSReport("BeginFrame\n");
         #endif
-        if(smitePlayer) {
-            smitePlayer->mPos.y += -2048.f;
-            smitePlayer = NULL;
+        if(Context.mDeathMushroomVictim) {
+            Context.mDeathMushroomVictim->mPos.y += -2048.f;
+            Context.mDeathMushroomVictim = NULL;
         }
         AntiBubble();
     }
     else if(phase == POST) {
-        if(FrameTimer > 60) FrameTimer = 0;
+        if(Context.mFrameTimer > 60) Context.mFrameTimer = 0;
         #ifdef DEBUG_EXEC_EXTREME
             OSReport("EndFrame\n");
         #endif
     }
 
-    if(!isInStage) {
-        #ifdef PADV_MAPCORE
+    #ifdef PADV_MAPCORE
+    if(!Context.mIsStageLoaded) {
+        
         PoisonMap* map = PMAP;
         
         if(map) {
             map->Execute(phase);
         }
-        #endif
+        
         return;
     }
+    #endif
 
     for(int i = 0; i < MODS_SIZE; i++) {
         #ifdef DEBUG_EXEC_EXTREME
@@ -156,7 +167,7 @@ void ExecMng::Execute(ExecPhase phase) {
         Mods[i].TryRun(phase);
     }
     for(int i = 0; i < MAX_OVERLAYOBJECTS; i++) {
-        if(OverlayObjects[i] && OverlayObjects[i]->Verify()) OverlayObjects[i]->Execute();
+        if(Context.mOverlayObjects[i] && Context.mOverlayObjects[i]->Verify()) Context.mOverlayObjects[i]->Execute();
     }
 
 #ifdef DEBUG_EXEC_EXTREME
@@ -171,8 +182,8 @@ void ExecMng::Execute(ExecPhase phase) {
 void ExecMng::OnPhysicsUpdate(dAcPy_c* plr) {
     asm("mr r3, r31");
     for(int i = 0; i < 4; i++) {
-        if(PhysicsOverrides[i]) {
-            PhysicsOverrides[i]->Apply();
+        if(Context.mPhysicsOverrides[i]) {
+            Context.mPhysicsOverrides[i]->Apply();
         }
     }
     return;
@@ -189,11 +200,11 @@ void* ExecMng::OnBcPickSource(void* out) {
     asm("mr offset, r5");
     const TileCollisionOverride* chosen = NULL;
     for(int i = 0; i < 4; i++) {
-        if(PhysicsOverrides[i] && PhysicsOverrides[i]->mOwner == ptr && PhysicsOverrides[i]->State[3])
+        if(Context.mPhysicsOverrides[i] && Context.mPhysicsOverrides[i]->mOwner == ptr && Context.mPhysicsOverrides[i]->State[3])
         {
-            if(type == 0x00000000) { chosen = &PhysicsOverrides[i]->NormalCollision; break; }
-            else if(type != 0x3 && type > 0) { chosen = &PhysicsOverrides[i]->SuperCollision; break; }
-            else if(type == 0x00000003) { chosen = &PhysicsOverrides[i]->MiniCollision; break; }
+            if(type == 0x00000000) { chosen = &Context.mPhysicsOverrides[i]->NormalCollision; break; }
+            else if(type != 0x3 && type > 0) { chosen = &Context.mPhysicsOverrides[i]->SuperCollision; break; }
+            else if(type == 0x00000003) { chosen = &Context.mPhysicsOverrides[i]->MiniCollision; break; }
         }
     }
     if(chosen) out = GetMemberFromOffset((void*)chosen, (u32)offset * 0x40);

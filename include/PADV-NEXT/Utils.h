@@ -9,7 +9,7 @@ ext bool GetPlayers();
 ext dEn_c* GetNextOfType(Actors, void*);
 ext int GetPowerupType(u32);
 volatile void LivePatch(u32, void*);
-ext void ModifyMovement(int mode);
+ext void ModifyMovement(MovementModifier mode);
 ext void NahFuckThat(bool);
 //ext bool ObjectBoundCheck(mVec3_c, mVec3_c, mVec3_c);
 //ext bool ObjectBoundCheck(mVec4_c boundsA, mVec4_c boundsB);

@@ -2,7 +2,6 @@
 #define PADV_OBJECTS
 #include "PADV-NEXT/defines.h"
 #include <game/mLib/m_effect.hpp>
-extern int FrameTimer;
 
 class OverlayObjectBase {
     protected:

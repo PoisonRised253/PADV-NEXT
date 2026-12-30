@@ -136,7 +136,7 @@ ext void SuperCold()
 // Make all Rolling Hills invisible
 ext void ShyRollers()
 {
-    if(!isInStage) return;
+    if(!Context.mIsStageLoaded) return;
     dActor_c *n = (dActor_c *)GetNextOfType(AC_FLOOR_GYRATION, NULL);
     while(n) {
         n->mVisible = false;
@@ -190,14 +190,14 @@ ext void TrustYourSenses()
 // 2 - 1: ModifyMovement(1);
 ext void NoTakeBacks() {
     DisableItem(POWER_PROPELLER, POWER_FIRE);
-    ModifyMovement(1);
+    ModifyMovement(MOVE_NOLEFT);
     return;
 }
 
 // 2 - 2: ModifyMovement(4); + inside-out scaling. Makes the player face and go the wrong way.
 ext void Inverter() {
     DisableItem(POWER_PROPELLER, POWER_FIRE);
-    ModifyMovement(4);
+    ModifyMovement(MOVE_INVERSE);
     for (int i = 0; i < 4; i++)
     {
         if (!Players[i])
@@ -257,10 +257,10 @@ ext void WeGoWee()
 // Uses thwomps in subareas to stop the effect | Broken on a leveldata-basis
 ext void SandyPain()
 {
-    ModifyMovement(2);
+    ModifyMovement(MOVE_NORIGHT);
     DisableItem(POWER_PROPELLER, POWER_FIRE);
     if (GetNextOfType(EN_DOSUN, false))
-        ModifyMovement(0);
+        ModifyMovement(MOVE_NORMAL);
 }
 
 // 2 - 5
@@ -268,7 +268,7 @@ ext void SandyPain()
 ext void PokeyLanParty()
 {
     dSys_c::setFrameRate(2);
-    ModifyMovement(5);
+    ModifyMovement(MOVE_MAXIMIZE);
     return;
 }
 
@@ -291,10 +291,10 @@ ext void FuckTwoSix()
 
 ext void FixRoys()
 {
-    if (dInfo_c::m_instance && isInStage && !EnteredStage)
+    if (dInfo_c::m_instance && Context.mIsStageLoaded && !Context.mHasEnteredStageManual)
     {
         // Checkpoint fix
-        if(dInfo_c::m_instance->mCyuukan.mPlayerSetPos.x) {EnteredStage = true; return;}
+        if(dInfo_c::m_instance->mCyuukan.mPlayerSetPos.x) {Context.mHasEnteredStageManual = true; return;}
         dNext_c *n = dNext_c::m_instance;
         if (!n)
             return;
@@ -306,7 +306,7 @@ ext void FixRoys()
             return;
             
         player->changeNextScene(1);
-        EnteredStage = true;
+        Context.mHasEnteredStageManual = true;
     }
     return;
 }
@@ -327,7 +327,7 @@ ext void CastleBlowers() {
         }
         else n = NULL;
     }
-
+    
     if (JustSpawned) { JustSpawned = false; return; }
     JustSpawned = (TryCreateOverlay(1, AC_AUTOSCROOL_SWICH) || TryCreateOverlay(2, DUMMY_DOOR_CHILD));
     return;
@@ -405,7 +405,7 @@ ext void RealisticBullet()
 //Under construction
 ext void Icey()
 {
-    if(!isInStage) return;
+    if(!Context.mIsStageLoaded) return;
     daIceAshibaBase_c* block = (daIceAshibaBase_c*)GetNextOfType(daIceAshibaBase_c::actorID_Rail, NULL);
     Spawners::daIcicle_c* icicle = (Spawners::daIcicle_c*)GetNextOfType(Spawners::daIcicle_c::actorID, NULL);
     Spawners::daIcicle_c::SetGlobalScale(2);
@@ -461,7 +461,7 @@ ext void SlideyBlocks()
 {
     u16 x, y;
     dBg_c *gm = dBg_c::m_bg_p;
-    if (!gm || !isInStage)
+    if (!gm || !Context.mIsStageLoaded)
         return;
 
     static const bool layers[3] = {gm->CheckExistLayer(0), gm->CheckExistLayer(1), gm->CheckExistLayer(2)};
@@ -585,7 +585,7 @@ ext void WaterStrangeness() {
     static int nextLayer = 0;
     static dBg_c *gm = dBg_c::m_bg_p;
     u8* mainVolume = (u8*)&DAT_WATERLAYERZERO;
-    if(!isInStage || !gm) return;
+    if(!Context.mIsStageLoaded || !gm) return;
     if(Delay > 0) {Delay--; return; }
     else Delay = 3;
     nextLayer++;
@@ -611,7 +611,7 @@ ext void WaterStrangeness() {
 }
 
 ext void BomberFish() {
-    if(!isInStage) return;
+    if(!Context.mIsStageLoaded) return;
     dActor_c* fish = GetNextOfType(dCheep_c::actorID, NULL);
     while(fish) {
         u16 x = ((u16)fish->mPos.x) & 0xFFF0;
@@ -624,7 +624,7 @@ ext void BomberFish() {
 }
 
 ext void HuckMeSomeBalls() {
-    if(!isInStage) return;
+    if(!Context.mIsStageLoaded) return;
     daHuckit_c::SetSpawnID(daLemmyBall_c::actorID);
     daLemmyBall_c* ball = (daLemmyBall_c*)GetNextOfType(daLemmyBall_c::actorID, NULL);
     while(ball) {
@@ -639,15 +639,15 @@ ext void LankyMario() {
     for(int i = 0; i < 4; i++) {
         if(!Players[i]) continue;
 
-        if(!PhysicsOverrides[i])
-            new PhysicsOverride(Players[i], DemoteVec(Two), DemoteVec(Two), DemoteVec(Two), 0, true, PhysicsOverride::MULTIPLY, (void**)PhysicsOverrides);
+        if(!Context.mPhysicsOverrides[i])
+            new PhysicsOverride(Players[i], DemoteVec(Two), DemoteVec(Two), DemoteVec(Two), 0, true, PhysicsOverride::MULTIPLY, (void**)Context.mPhysicsOverrides);
         
         Players[i]->mScale = Two;
     }
 }
 
 ext void FishyBusiness() {
-    ActorHookState[0] = true;
+    Context.mActorHookState[0] = true;
     static int delay = 0;
     static bool state = false;
     FluidVolumeInfo_s* mainVolume = (FluidVolumeInfo_s*)GetMemberFromOffset(&DAT_WATERLAYERZERO, -0x1C);

@@ -1,7 +1,5 @@
 #include "PADV-NEXT/Utils.h"
 
-int currentMoveMod = 0;
-
 ext bool GetAllInputs() {
     dGameKey_c* keyBase = dGameKey_c::m_instance;
     if(!keyBase) return false;
@@ -96,38 +94,38 @@ volatile void LivePatch(u32 newInstr, void *addr)
 // 3 = Disable Jump
 // 4 = Inverse
 // 5 = Maximum
-ext void ModifyMovement(int mode)
+ext void ModifyMovement(MovementModifier mode)
 {
-    if (mode == currentMoveMod)
+    if (mode == Context.mCurrentMoveMod)
         return;
 
-    currentMoveMod = mode;
-    switch(currentMoveMod) {
-        case 0: {
+    Context.mCurrentMoveMod = mode;
+    switch(Context.mCurrentMoveMod) {
+        case MOVE_NORMAL: {
             LivePatch(DEF_AUTOHOLDDOWN, &LP_AUTOHOLDDOWN);
             LivePatch(DEFAULT_SPEED_LEFT, &DAT_LEFTSPEED);
             LivePatch(DEFAULT_SPEED_RIGHT, &DAT_RIGHTSPEED);
             LivePatch(DEFAULT_SPEED_JUMP, &DAT_INITIALJUMPSPEED);
             break;
         }
-        case 1: {
+        case MOVE_NOLEFT: {
             LivePatch(0, &DAT_LEFTSPEED);
             break;
         }
-        case 2: {
+        case MOVE_NORIGHT: {
             LivePatch(0, &DAT_RIGHTSPEED);
             break;
         }
-        case 3: {
+        case MOVE_NOLIFT: {
             LivePatch(0, &DAT_INITIALJUMPSPEED);
             break;
         }
-        case 4: {
+        case MOVE_INVERSE: {
             LivePatch(DEFAULT_SPEED_LEFT, &DAT_RIGHTSPEED);
             LivePatch(DEFAULT_SPEED_RIGHT, &DAT_LEFTSPEED);
             break;
         }
-        case 5: {
+        case MOVE_MAXIMIZE: {
             LivePatch(0xC6FFE000, &DAT_LEFTSPEED);
             LivePatch(0x46FFE000, &DAT_RIGHTSPEED);
             break;
@@ -406,6 +404,7 @@ ext void AntiBubble()
 //Intended usage: To be paired with CallSpacer(), the higher the better, since we have at most 4 lookups.
 //Unless a visual element is spawned along side the item, use of CallSpacer(60) should be standard.
 ext bool TryCreateOverlay(int OverlayObjectType, Actors OverlayedActorID) {
+    if(!Context.mIsLastResetOver) return;
     dActor_c *obj = GetNextOfType(OverlayedActorID, NULL);
     int config = 0;
     if(!obj) return false; //Early exit YAYY, point is basically just "if no single instance, we no do work now."
@@ -417,7 +416,7 @@ ext bool TryCreateOverlay(int OverlayObjectType, Actors OverlayedActorID) {
     }
     
     mVec3_c newPos = obj->mPos;
-    //OSReport("Position=%f,%f\n", newPos.x, newPos.y);
+    OSReport("Position=%f,%f\n", newPos.x, newPos.y);
 
     switch(OverlayObjectType) {
         case 1: dBlower_c::createFromParam(newPos.x, newPos.y, config, OverlayedActorID); break;
